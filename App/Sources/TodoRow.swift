@@ -49,16 +49,33 @@ struct TodoRow: View {
                         .padding(.top, 2)
                 }
 
-                if isExpanded || hovering, let meta = metaLine {
-                    Text(meta)
+                // Only expanding changes the row's height. Hovering must not, or every row
+                // below jumps as the pointer moves down the list; the tooltip covers hover.
+                if isExpanded {
+                    Text(metaLine)
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                         .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .help(metaLine)
 
-            VStack(spacing: 6) {
+            // Both slots are always laid out; hover only fades the pencil in.
+            HStack(spacing: 2) {
+                Button(action: edit) {
+                    Image(systemName: "pencil")
+                        .font(.system(size: 11))
+                        .frame(width: 16, height: 16)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(.secondary)
+                .help("Edit")
+                .opacity(hovering ? 1 : 0)
+                .allowsHitTesting(hovering)
+                .accessibilityHidden(!hovering)
+
                 if hasNotes {
                     Button(action: toggleExpanded) {
                         Image(systemName: "chevron.right")
@@ -70,20 +87,11 @@ struct TodoRow: View {
                     .buttonStyle(.plain)
                     .foregroundStyle(.secondary)
                     .help(isExpanded ? "Hide notes" : "Show notes")
-                }
-                if hovering {
-                    Button(action: edit) {
-                        Image(systemName: "pencil")
-                            .font(.system(size: 11))
-                            .frame(width: 16, height: 16)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                    .help("Edit")
+                } else {
+                    Color.clear.frame(width: 16, height: 16)
                 }
             }
-            .frame(width: 16)
+            .animation(.easeOut(duration: 0.12), value: hovering)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
@@ -97,7 +105,7 @@ struct TodoRow: View {
         .contextMenu { contextMenu }
     }
 
-    private var metaLine: String? {
+    private var metaLine: String {
         var parts: [String] = []
         if let source = todo.source { parts.append(source) }
         if !todo.tags.isEmpty { parts.append(todo.tags.map { "#\($0)" }.joined(separator: " ")) }
