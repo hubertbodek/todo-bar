@@ -1,33 +1,17 @@
 import Foundation
 import TodoCore
 
-/// MCP server over stdio (newline-delimited JSON-RPC 2.0).
-/// `handle(_:)` is pure request → response so it can be tested without pipes.
-public final class MCPServer {
+/// MCP request handling (JSON-RPC 2.0). Transport-agnostic: `handle(_:)` is a pure
+/// request → response function; `MCPHTTPHandler` puts it on HTTP.
+public final class MCPServer: Sendable {
     public static let serverName = "todo-bar"
-    public static let serverVersion = "0.1.0"
+    public static let serverVersion = "0.2.0"
     static let supportedProtocolVersions = ["2025-06-18", "2025-03-26", "2024-11-05"]
 
     let store: TodoStore
 
     public init(store: TodoStore) {
         self.store = store
-    }
-
-    /// Reads requests from stdin until EOF, writing one response line per request.
-    public func run() {
-        while let line = readLine(strippingNewline: true) {
-            guard !line.trimmingCharacters(in: .whitespaces).isEmpty else { continue }
-            let response: JSONValue?
-            do {
-                response = handle(try JSONValue.parse(Data(line.utf8)))
-            } catch {
-                response = Self.error(id: .null, code: -32700, message: "Parse error: \(error.localizedDescription)")
-            }
-            if let response {
-                FileHandle.standardOutput.write(Data((response.serialized() + "\n").utf8))
-            }
-        }
     }
 
     public func handle(_ message: JSONValue) -> JSONValue? {
@@ -196,7 +180,7 @@ public final class MCPServer {
     static let linkSchema: JSONValue = [
         "type": "object",
         "properties": [
-            "url": ["type": "string", "description": "Any URL: https://github.com/…/pull/1, https://linear.app/…/issue/POL-1, Slack permalink, t3-thread://…"],
+            "url": ["type": "string", "description": "Any URL: https://github.com/…/pull/1, https://linear.app/…/issue/ENG-1, Slack permalink, t3-thread://…"],
             "title": ["type": "string", "description": "Short chip label, e.g. 'PR #1283' or 'Daily 16:12'. Optional; derived from the URL when omitted."],
         ],
         "required": ["url"],

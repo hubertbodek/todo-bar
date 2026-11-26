@@ -1,34 +1,28 @@
 #!/usr/bin/env bash
-# Builds build/TodoBar.app (menu bar app + bundled todo-bar-mcp).
+# Builds build/TodoBar.app with Xcode (Release).
 #   scripts/build-app.sh            build only
 #   scripts/build-app.sh --install  also copy to ~/Applications and (re)launch
+# Signs ad hoc unless Config/Local.xcconfig sets a DEVELOPMENT_TEAM.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-CONFIG="${CONFIG:-release}"
-swift build -c "$CONFIG" --product TodoBar
-swift build -c "$CONFIG" --product todo-bar-mcp
-BIN="$(swift build -c "$CONFIG" --show-bin-path)"
+if command -v xcodegen >/dev/null && [[ project.yml -nt TodoBar.xcodeproj/project.pbxproj ]]; then
+  xcodegen generate --quiet
+fi
 
-APP="build/TodoBar.app"
-rm -rf "$APP"
-mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
-cp "$BIN/TodoBar" "$APP/Contents/MacOS/TodoBar"
-cp "$BIN/todo-bar-mcp" "$APP/Contents/MacOS/todo-bar-mcp"
-cp Resources/Info.plist "$APP/Contents/Info.plist"
+xcodebuild -project TodoBar.xcodeproj -scheme TodoBar -configuration Release \
+  -derivedDataPath build/DerivedData build -quiet
 
-# Ad-hoc signature: enough to run locally and for SMAppService (launch at login).
-codesign --force --sign - "$APP/Contents/MacOS/todo-bar-mcp"
-codesign --force --sign - "$APP"
-echo "Built $APP"
+rm -rf build/TodoBar.app
+ditto build/DerivedData/Build/Products/Release/TodoBar.app build/TodoBar.app
+echo "Built build/TodoBar.app"
 
 if [[ "${1:-}" == "--install" ]]; then
   DEST="$HOME/Applications/TodoBar.app"
   mkdir -p "$HOME/Applications"
-  pkill -x TodoBar 2>/dev/null || true
+  pkill -x TodoBar 2>/dev/null && sleep 1 || true
   rm -rf "$DEST"
-  ditto "$APP" "$DEST"
+  ditto build/TodoBar.app "$DEST"
   open "$DEST"
   echo "Installed and launched $DEST"
-  echo "MCP server: $DEST/Contents/MacOS/todo-bar-mcp"
 fi

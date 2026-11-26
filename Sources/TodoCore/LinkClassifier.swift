@@ -8,7 +8,7 @@ public enum LinkKind: String, Sendable, CaseIterable {
 public struct LinkInfo: Hashable, Sendable {
     public let url: URL
     public let kind: LinkKind
-    /// Short chip label: `polymarket-ads#1283`, `POL-471`, `Fireflies 16:12`, …
+    /// Short chip label: `widgets#1283`, `ENG-471`, `Fireflies 16:12`, …
     public let label: String
 }
 
@@ -32,6 +32,7 @@ public enum LinkClassifier {
         if host == "github.com" || host.hasSuffix(".github.com") {
             if path.count >= 4, ["pull", "issues"].contains(path[2]) { return (.github, "\(path[1])#\(path[3])") }
             if path.count >= 4, path[2] == "commit" { return (.github, "\(path[1])@\(path[3].prefix(7))") }
+            if path.count >= 3, path[2] == "actions" { return (.github, "\(path[1]) CI") }
             if path.count >= 2 { return (.github, "\(path[0])/\(path[1])") }
             return (.github, "GitHub")
         }

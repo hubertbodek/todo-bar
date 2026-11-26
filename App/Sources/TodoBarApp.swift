@@ -20,7 +20,7 @@ struct TodoBarApp: App {
 
 final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationDidFinishLaunching(_ notification: Notification) {
-        // LSUIElement covers the bundled app; this keeps `swift run` out of the Dock too.
+        // Belt and braces next to LSUIElement: never show a Dock icon.
         NSApp.setActivationPolicy(.accessory)
     }
 }

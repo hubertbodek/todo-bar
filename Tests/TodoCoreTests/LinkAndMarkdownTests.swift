@@ -6,21 +6,22 @@ final class LinkClassifierTests: XCTestCase {
     func kind(_ url: String) -> LinkKind? { LinkClassifier.classify(url)?.kind }
 
     func testGitHub() {
-        XCTAssertEqual(label("https://github.com/matthisgarnr/polymarket-ads/pull/1283"), "polymarket-ads#1283")
+        XCTAssertEqual(label("https://github.com/acme/widgets/pull/1283"), "widgets#1283")
         XCTAssertEqual(label("https://github.com/o/r/issues/12#issuecomment-1"), "r#12")
         XCTAssertEqual(label("https://github.com/o/r/commit/0123456789abcdef"), "r@0123456")
+        XCTAssertEqual(label("https://github.com/o/r/actions/runs/123"), "r CI")
         XCTAssertEqual(label("https://github.com/o/r"), "o/r")
         XCTAssertEqual(kind("https://github.com/o/r"), .github)
     }
 
     func testLinear() {
-        XCTAssertEqual(label("https://linear.app/polymarket/issue/pol-471/fix-primitives"), "POL-471")
-        XCTAssertEqual(kind("https://linear.app/polymarket/issue/pol-471"), .linear)
+        XCTAssertEqual(label("https://linear.app/acme/issue/eng-471/fix-primitives"), "ENG-471")
+        XCTAssertEqual(kind("https://linear.app/acme/issue/eng-471"), .linear)
     }
 
     func testSlackFirefliesT3() {
         XCTAssertEqual(label("https://acme.slack.com/archives/C123/p1700000000123456"), "Slack thread")
-        XCTAssertEqual(label("https://app.fireflies.ai/view/01M7T6N9HC74YVRYQBBV8NBZ9H?t=972"), "Fireflies 16:12")
+        XCTAssertEqual(label("https://app.fireflies.ai/view/01ABCDEF?t=972"), "Fireflies 16:12")
         XCTAssertEqual(label("https://app.fireflies.ai/view/x?t=3725"), "Fireflies 1:02:05")
         XCTAssertEqual(kind("t3-thread://v2/env/thread"), .t3)
     }
@@ -32,14 +33,14 @@ final class LinkClassifierTests: XCTestCase {
     }
 
     func testExtractLinks() {
-        let text = "See [PR](https://github.com/o/r/pull/1), then https://linear.app/x/issue/POL-2. And t3-thread://v2/a/b"
+        let text = "See [PR](https://github.com/o/r/pull/1), then https://linear.app/x/issue/ENG-2. And t3-thread://v2/a/b"
         let links = LinkClassifier.extractLinks(from: text)
         XCTAssertEqual(links, [
             TodoLink(url: "https://github.com/o/r/pull/1", title: "PR"),
-            TodoLink(url: "https://linear.app/x/issue/POL-2"),
+            TodoLink(url: "https://linear.app/x/issue/ENG-2"),
             TodoLink(url: "t3-thread://v2/a/b"),
         ])
-        XCTAssertEqual(LinkClassifier.bareURLs(in: text), ["https://linear.app/x/issue/POL-2", "t3-thread://v2/a/b"])
+        XCTAssertEqual(LinkClassifier.bareURLs(in: text), ["https://linear.app/x/issue/ENG-2", "t3-thread://v2/a/b"])
     }
 
     func testAllLinksDeduplicates() {
@@ -53,7 +54,7 @@ final class MarkdownBlockTests: XCTestCase {
     func testBlocks() {
         let md = """
         ## Context
-        Bartek asked for a sync.
+        Alex asked for a sync.
         Second line.
 
         - one
@@ -68,7 +69,7 @@ final class MarkdownBlockTests: XCTestCase {
         """
         XCTAssertEqual(MarkdownBlock.parse(md), [
             .heading(level: 2, text: "Context"),
-            .paragraph("Bartek asked for a sync.\nSecond line."),
+            .paragraph("Alex asked for a sync.\nSecond line."),
             .spacer,
             .bullet(indent: 0, text: "one"),
             .bullet(indent: 1, text: "nested"),

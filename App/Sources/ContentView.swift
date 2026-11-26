@@ -174,7 +174,7 @@ struct ContentView: View {
                 .font(.system(size: 30))
                 .foregroundStyle(.tertiary)
             Text("No todos yet").font(.headline)
-            Text("Type one above, or let your agent add them over MCP.")
+            Text("Type one above, or connect your agent from the ⋯ menu.")
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
@@ -232,10 +232,14 @@ struct SettingsMenu: View {
 
     var body: some View {
         Menu {
-            Section("Connect an agent (MCP)") {
-                Button("Copy Claude Code command") { model.copy(model.claudeCommand) }
-                Button("Copy MCP JSON config") { model.copy(model.mcpJSONConfig) }
-                Button("Copy MCP server path") { model.copy(model.mcpBinaryPath) }
+            Section(model.mcp.statusLine) {
+                Button("Copy Claude Code command") { model.copy(model.mcp.claudeCommand) }
+                Button("Copy Codex config (config.toml)") { model.copy(model.mcp.codexConfig) }
+                Button("Copy MCP JSON config") { model.copy(model.mcp.jsonConfig) }
+                Button("New token…") { model.mcp.regenerateToken() }
+                if case .failed = model.mcp.status {
+                    Button("Restart MCP server") { model.mcp.start() }
+                }
             }
             Section {
                 Button("Copy open todos as Markdown") {
@@ -257,6 +261,13 @@ struct SettingsMenu: View {
             Image(systemName: "ellipsis.circle")
                 .font(.system(size: 15))
         }
+        .overlay(alignment: .topTrailing) {
+            // Red dot when agents can't reach the app.
+            if case .failed = model.mcp.status {
+                Circle().fill(.red).frame(width: 6, height: 6).offset(x: 1, y: -1)
+            }
+        }
+        .help(model.mcp.statusLine)
         .menuStyle(.borderlessButton)
         .menuIndicator(.hidden)
         .fixedSize()

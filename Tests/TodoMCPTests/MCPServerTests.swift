@@ -60,7 +60,7 @@ final class MCPServerTests: XCTestCase {
             [
                 "title": "Review PR",
                 "notes": "Check comments",
-                "links": [["url": "https://github.com/o/r/pull/1", "title": "PR #1"], "https://linear.app/x/issue/POL-1"],
+                "links": [["url": "https://github.com/o/r/pull/1", "title": "PR #1"], "https://linear.app/x/issue/ENG-1"],
                 "source": "Daily",
             ],
             ["title": "Icons", "bucket": "later", "tags": ["ads"]],
@@ -70,7 +70,7 @@ final class MCPServerTests: XCTestCase {
 
         let stored = try store.list()
         XCTAssertEqual(stored.map(\.title), ["Review PR", "Icons"])
-        XCTAssertEqual(stored[0].links, [TodoLink(url: "https://github.com/o/r/pull/1", title: "PR #1"), TodoLink(url: "https://linear.app/x/issue/POL-1")])
+        XCTAssertEqual(stored[0].links, [TodoLink(url: "https://github.com/o/r/pull/1", title: "PR #1"), TodoLink(url: "https://linear.app/x/issue/ENG-1")])
         XCTAssertEqual(stored[1].bucket, .later)
 
         let list = call("list_todos", ["bucket": "later"])

@@ -1,22 +1,20 @@
 // swift-tools-version:5.10
 import PackageDescription
 
+// The app itself is built by TodoBar.xcodeproj (generated from project.yml), which links
+// these libraries. Everything testable lives here so `swift test` covers it.
 let package = Package(
-    name: "TodoBar",
+    name: "TodoKit",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "TodoBar", targets: ["TodoBar"]),
-        .executable(name: "todo-bar-mcp", targets: ["todo-bar-mcp"]),
+        .library(name: "TodoCore", targets: ["TodoCore"]),
+        .library(name: "TodoMCP", targets: ["TodoMCP"]),
     ],
     targets: [
         // Model, file store, link classification, markdown block parsing. No UI.
         .target(name: "TodoCore"),
-        // MCP (JSON-RPC over stdio) request handling on top of TodoCore.
+        // MCP request handling plus its local Streamable HTTP transport.
         .target(name: "TodoMCP", dependencies: ["TodoCore"]),
-        // The menu bar app.
-        .executableTarget(name: "TodoBar", dependencies: ["TodoCore"]),
-        // The stdio MCP server agents launch.
-        .executableTarget(name: "todo-bar-mcp", dependencies: ["TodoCore", "TodoMCP"]),
         .testTarget(name: "TodoCoreTests", dependencies: ["TodoCore"]),
         .testTarget(name: "TodoMCPTests", dependencies: ["TodoMCP", "TodoCore"]),
     ]
