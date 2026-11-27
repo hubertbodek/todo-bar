@@ -1,10 +1,12 @@
 # Todo Bar
 
-A SwiftUI menu bar todo app, plus a stdio MCP server (`todo-bar-mcp`). Both read and write one JSON file through `TodoStore`. README.md has the user-facing docs.
+A sandboxed SwiftUI menu bar todo app with a built-in MCP server (Streamable HTTP on `127.0.0.1:39217/mcp`, bearer token). README.md has the user docs, CONTRIBUTING.md the codebase rules, docs/APP_STORE.md the release steps.
 
-- Build, test and run: `swift build`, `swift test`, `scripts/build-app.sh --install` (rebuilds and relaunches `~/Applications/TodoBar.app`).
-- The installed bundle at `~/Applications/TodoBar.app/Contents/MacOS/todo-bar-mcp` is the MCP server that Claude Code and Codex are registered against. After changing MCP code, reinstall so agents get the new version.
-- Every mutation goes through `TodoStore.mutate`, which holds the lock and writes atomically. Never write `todos.json` any other way: the app and agents write to it concurrently.
-- Keep `Todo` decoding lenient: new fields use `decodeIfPresent` with a default. The file is hand-edited and older versions write it.
-- No third-party dependencies. MCP is hand-rolled in `Sources/TodoMCP`. When you add a tool, add it to `MCPServer.tools`, to `callTool` and to `Tests/TodoMCPTests`.
-- To test against a scratch file without touching the user's real todos, set `TODOBAR_STORE=/tmp/x.json`.
+- Test the libraries with `swift test`. `scripts/build-app.sh --install` builds the app with Xcode and relaunches `~/Applications/TodoBar.app`.
+- `TodoBar.xcodeproj`, `App/Info.plist` and `App/TodoBar.entitlements` are generated from `project.yml`. Edit `project.yml` and run `xcodegen generate`.
+- Claude Code and Codex reach the installed app over HTTP. Reinstall after changing MCP code. The server runs only while the app is running.
+- The app is sandboxed. Real data is in `~/Library/Containers/io.github.hubertbodek.TodoBar/Data/Library/Application Support/TodoBar/todos.json`, and the token is in the container's Preferences plist (`mcpToken`).
+- Every mutation goes through `TodoStore.mutate`, which holds the lock and writes atomically.
+- Keep `Todo` decoding lenient: new fields use `decodeIfPresent` with a default.
+- No third-party dependencies. MCP and HTTP are hand-rolled in `Sources/TodoMCP`. A new tool goes into `MCPServer.tools`, `callTool` and `Tests/TodoMCPTests`.
+- The repo is meant to go open source. Use demo data (`acme/widgets`, `ENG-123`) in tests, docs and screenshots, never real work names. For screenshots, launch the app with `open -n --env TODOBAR_STORE=<path inside the container>`.

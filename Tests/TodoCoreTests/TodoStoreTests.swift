@@ -84,12 +84,12 @@ final class TodoStoreTests: XCTestCase {
 
     func testQuerySearchesNotesLinksAndTags() throws {
         try store.add([
-            TodoDraft(title: "One", notes: "talk to Matis"),
-            TodoDraft(title: "Two", links: [TodoLink(url: "https://linear.app/x/issue/POL-471")]),
+            TodoDraft(title: "One", notes: "talk to Alex"),
+            TodoDraft(title: "Two", links: [TodoLink(url: "https://linear.app/x/issue/ENG-471")]),
             TodoDraft(title: "Three", tags: ["newsdesk"]),
         ])
-        XCTAssertEqual(try store.list(query: "matis").map(\.title), ["One"])
-        XCTAssertEqual(try store.list(query: "pol-471").map(\.title), ["Two"])
+        XCTAssertEqual(try store.list(query: "alex").map(\.title), ["One"])
+        XCTAssertEqual(try store.list(query: "eng-471").map(\.title), ["Two"])
         XCTAssertEqual(try store.list(query: "NewsDesk").map(\.title), ["Three"])
     }
 

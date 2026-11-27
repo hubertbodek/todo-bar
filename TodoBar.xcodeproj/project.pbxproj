@@ -1,0 +1,407 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		03F0002156820E737368B8BD /* Markdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 993C7D499EFA556768A06B84 /* Markdown.swift */; };
+		0D1A080F0B56469ED5A2122B /* MCPHost.swift in Sources */ = {isa = PBXBuildFile; fileRef = 57A3A7F015C7B63D2D327455 /* MCPHost.swift */; };
+		580E38EAC6E8291C55064476 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA92645E6E0C807F195A373 /* AppModel.swift */; };
+		67F2A8294795DDCEE6386D35 /* LinkChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53C443D772936835F6EC0FAA /* LinkChip.swift */; };
+		B1D9B87BF6DEAA29DF72DF81 /* TodoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A10339D41CE6C462BC5703 /* TodoRow.swift */; };
+		BD6AE9771D35CBD67D5D9719 /* TodoMCP in Frameworks */ = {isa = PBXBuildFile; productRef = 2F69AFE0D18A554AAD026501 /* TodoMCP */; };
+		C2E3B3D949ED117721DC5881 /* TodoCore in Frameworks */ = {isa = PBXBuildFile; productRef = BFFC33624C8136198188322D /* TodoCore */; };
+		C44285A63E94D301F51FF981 /* container-migration.plist in Resources */ = {isa = PBXBuildFile; fileRef = 85504C3E4178438623E1713E /* container-migration.plist */; };
+		CC5727DD6A2C292D16C6B25E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 968D39195025EEF27C1E5D06 /* PrivacyInfo.xcprivacy */; };
+		CD1CB273AE997415762AC2F9 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = CC345C9B7E3B066A443A2BDA /* Assets.xcassets */; };
+		FCCCC252C7BA5F001256EBB5 /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 667161E428FCE2376E9A618B /* ContentView.swift */; };
+		FFD5EC1385926A69120302F3 /* TodoBarApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 768B63C4E8E6E30CDD72F6EE /* TodoBarApp.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		29DA2592707B379702895A43 /* TodoBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TodoBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		53C443D772936835F6EC0FAA /* LinkChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkChip.swift; sourceTree = "<group>"; };
+		57A3A7F015C7B63D2D327455 /* MCPHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPHost.swift; sourceTree = "<group>"; };
+		63A10339D41CE6C462BC5703 /* TodoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoRow.swift; sourceTree = "<group>"; };
+		667161E428FCE2376E9A618B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		768B63C4E8E6E30CDD72F6EE /* TodoBarApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoBarApp.swift; sourceTree = "<group>"; };
+		85504C3E4178438623E1713E /* container-migration.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "container-migration.plist"; sourceTree = "<group>"; };
+		91D73054958D0FCDA6E3A16E /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		968D39195025EEF27C1E5D06 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		993C7D499EFA556768A06B84 /* Markdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Markdown.swift; sourceTree = "<group>"; };
+		9FD501B37F57FC08D1A58153 /* todo-bar */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "todo-bar"; path = .; sourceTree = SOURCE_ROOT; };
+		CC345C9B7E3B066A443A2BDA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		FDA92645E6E0C807F195A373 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		92BF2F6F0C5DCF227C3BFB45 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C2E3B3D949ED117721DC5881 /* TodoCore in Frameworks */,
+				BD6AE9771D35CBD67D5D9719 /* TodoMCP in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0F742797E1BA9205734AE731 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				F810A5A83EA57C182A17D89E /* Resources */,
+				3DC58C1E7C4FB2F9E59D4B5F /* Sources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		3DC58C1E7C4FB2F9E59D4B5F /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				FDA92645E6E0C807F195A373 /* AppModel.swift */,
+				667161E428FCE2376E9A618B /* ContentView.swift */,
+				53C443D772936835F6EC0FAA /* LinkChip.swift */,
+				993C7D499EFA556768A06B84 /* Markdown.swift */,
+				57A3A7F015C7B63D2D327455 /* MCPHost.swift */,
+				768B63C4E8E6E30CDD72F6EE /* TodoBarApp.swift */,
+				63A10339D41CE6C462BC5703 /* TodoRow.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		7FEE0D1CDF1A25EC7B1DBDBD = {
+			isa = PBXGroup;
+			children = (
+				0F742797E1BA9205734AE731 /* App */,
+				AB7F506328995DD8EB5F6D9A /* Config */,
+				B9407EB475A7C71E0710817B /* Packages */,
+				953A5665BD3A47C98BDCFA7B /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		953A5665BD3A47C98BDCFA7B /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				29DA2592707B379702895A43 /* TodoBar.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		AB7F506328995DD8EB5F6D9A /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				91D73054958D0FCDA6E3A16E /* Base.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		B9407EB475A7C71E0710817B /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				9FD501B37F57FC08D1A58153 /* todo-bar */,
+			);
+			name = Packages;
+			sourceTree = "<group>";
+		};
+		F810A5A83EA57C182A17D89E /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				CC345C9B7E3B066A443A2BDA /* Assets.xcassets */,
+				85504C3E4178438623E1713E /* container-migration.plist */,
+				968D39195025EEF27C1E5D06 /* PrivacyInfo.xcprivacy */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		C85E417B10514A40AE961398 /* TodoBar */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 1AB11D58937B7268A394D2D0 /* Build configuration list for PBXNativeTarget "TodoBar" */;
+			buildPhases = (
+				78417D7835BDE684FAD77CBA /* Sources */,
+				D4258F2B4562CA71CC5B73F0 /* Resources */,
+				92BF2F6F0C5DCF227C3BFB45 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = TodoBar;
+			packageProductDependencies = (
+				BFFC33624C8136198188322D /* TodoCore */,
+				2F69AFE0D18A554AAD026501 /* TodoMCP */,
+			);
+			productName = TodoBar;
+			productReference = 29DA2592707B379702895A43 /* TodoBar.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		81475A5EA69D4EA705A02382 /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					C85E417B10514A40AE961398 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 414712D9ED03806FDC9F0FDF /* Build configuration list for PBXProject "TodoBar" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 7FEE0D1CDF1A25EC7B1DBDBD;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				38F356418396B1C9962DA9F3 /* XCLocalSwiftPackageReference "." */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 953A5665BD3A47C98BDCFA7B /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C85E417B10514A40AE961398 /* TodoBar */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		D4258F2B4562CA71CC5B73F0 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CD1CB273AE997415762AC2F9 /* Assets.xcassets in Resources */,
+				CC5727DD6A2C292D16C6B25E /* PrivacyInfo.xcprivacy in Resources */,
+				C44285A63E94D301F51FF981 /* container-migration.plist in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		78417D7835BDE684FAD77CBA /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				580E38EAC6E8291C55064476 /* AppModel.swift in Sources */,
+				FCCCC252C7BA5F001256EBB5 /* ContentView.swift in Sources */,
+				67F2A8294795DDCEE6386D35 /* LinkChip.swift in Sources */,
+				0D1A080F0B56469ED5A2122B /* MCPHost.swift in Sources */,
+				03F0002156820E737368B8BD /* Markdown.swift in Sources */,
+				FFD5EC1385926A69120302F3 /* TodoBarApp.swift in Sources */,
+				B1D9B87BF6DEAA29DF72DF81 /* TodoRow.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		2670D6E592F25E9625416CD5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/TodoBar.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		3D1ECAF9BFEE98089FDE8E7D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 91D73054958D0FCDA6E3A16E /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		BB59357DD2AADBD9B0F957FB /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = 91D73054958D0FCDA6E3A16E /* Base.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		F792FACA3CCD9AC75CED7963 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/TodoBar.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEAD_CODE_STRIPPING = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		1AB11D58937B7268A394D2D0 /* Build configuration list for PBXNativeTarget "TodoBar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				F792FACA3CCD9AC75CED7963 /* Debug */,
+				2670D6E592F25E9625416CD5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		414712D9ED03806FDC9F0FDF /* Build configuration list for PBXProject "TodoBar" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				3D1ECAF9BFEE98089FDE8E7D /* Debug */,
+				BB59357DD2AADBD9B0F957FB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		38F356418396B1C9962DA9F3 /* XCLocalSwiftPackageReference "." */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = .;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		2F69AFE0D18A554AAD026501 /* TodoMCP */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TodoMCP;
+		};
+		BFFC33624C8136198188322D /* TodoCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = TodoCore;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 81475A5EA69D4EA705A02382 /* Project object */;
+}

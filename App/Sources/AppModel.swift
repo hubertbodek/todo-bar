@@ -10,12 +10,14 @@ final class AppModel {
     var lastError: String?
 
     let store: TodoStore
+    let mcp: MCPHost
     @ObservationIgnored private var watcher: DirectoryWatcher?
 
     init(store: TodoStore = TodoStore()) {
         self.store = store
+        mcp = MCPHost(store: store)
         reload()
-        // Agents write through the MCP server in another process; pick their changes up live.
+        // The MCP server writes from its own queue, and people may edit the file by hand.
         watcher = DirectoryWatcher(url: store.directoryURL) { [weak self] in
             self?.reload()
         }
@@ -88,27 +90,6 @@ final class AppModel {
     }
 
     // MARK: - Integrations
-
-    /// The MCP binary shipped inside the app bundle (or next to the app binary during `swift run`).
-    var mcpBinaryPath: String {
-        let bundled = Bundle.main.bundleURL.appendingPathComponent("Contents/MacOS/todo-bar-mcp")
-        if FileManager.default.fileExists(atPath: bundled.path) { return bundled.path }
-        return Bundle.main.executableURL!.deletingLastPathComponent().appendingPathComponent("todo-bar-mcp").path
-    }
-
-    var claudeCommand: String {
-        "claude mcp add --scope user todo-bar -- \"\(mcpBinaryPath)\""
-    }
-
-    var mcpJSONConfig: String {
-        """
-        {
-          "mcpServers": {
-            "todo-bar": { "command": "\(mcpBinaryPath)" }
-          }
-        }
-        """
-    }
 
     func copy(_ string: String) {
         NSPasteboard.general.clearContents()

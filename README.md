@@ -1,32 +1,43 @@
-<img src="assets/icon.svg" width="64" height="64" alt="">
+<img src="assets/icon.png" width="96" height="96" alt="Todo Bar icon">
 
 # Todo Bar
 
-A macOS menu bar todo list for technical work, with an MCP server so your agent can fill it in.
+A macOS menu bar todo list for technical work, with a built-in MCP server so your coding agent can fill it in.
 
-- **Native.** SwiftUI `MenuBarExtra`, no Dock icon. The count of "Now" todos sits in the menu bar.
+- **Native.** SwiftUI `MenuBarExtra`, no Dock icon. The number of "Now" todos sits in the menu bar.
 - **Markdown.** Titles take inline markdown (`**bold**`, `` `code` ``, `[text](url)`). Notes take block markdown: headings, lists, `- [ ]` task lists, quotes and code blocks.
-- **One-click links.** Every link on a todo, whether in `links` or written in the title or notes, shows up as a chip with a service icon and a short label: `polymarket-ads#1283`, `POL-471`, `Slack thread`, `Fireflies 16:12`, `T3 thread`, Notion, Figma, Vercel, Google Docs.
-- **Agent first.** `todo-bar-mcp` is a stdio MCP server that ships inside the app bundle. The agent writes to the same file the app shows, and the app picks up changes live.
+- **One-click links.** Every link on a todo becomes a chip with a service icon and a short label: `widgets#1283`, `ENG-471`, `Slack thread`, `Fireflies 16:12`, `T3 thread`, Notion, Figma, Vercel, Google Docs.
+- **Agent first.** Claude Code, Codex or any MCP client can list, add, update and complete todos. The panel updates live.
+- **Private.** No accounts, no network calls out. Your todos are a JSON file on your Mac.
 
 ## Install
 
+**Build from source.** Needs macOS 14+ and Xcode 16+.
+
 ```sh
-scripts/build-app.sh --install   # builds build/TodoBar.app, copies it to ~/Applications and launches it
+git clone https://github.com/hubertbodek/todo-bar && cd todo-bar
+scripts/build-app.sh --install   # builds, copies to ~/Applications and launches
 ```
 
-Requires macOS 14 or later and Xcode 16 (Swift 6 toolchain). No third-party dependencies.
+A Mac App Store release is being prepared; see [docs/APP_STORE.md](docs/APP_STORE.md).
 
 ## Connect an agent
 
-The app's `⋯` menu has "Copy Claude Code command" and "Copy MCP JSON config" entries. To connect by hand:
+The app runs an MCP server at `http://127.0.0.1:39217/mcp`. Every request needs a bearer token, which the app generates on first launch. The app's `⋯` menu copies a ready-made setup with your token filled in:
 
-```sh
-claude mcp add --scope user todo-bar -- ~/Applications/TodoBar.app/Contents/MacOS/todo-bar-mcp
-codex mcp add todo-bar -- ~/Applications/TodoBar.app/Contents/MacOS/todo-bar-mcp
-```
+- **Copy Claude Code command**
+  ```sh
+  claude mcp add --transport http --scope user todo-bar http://127.0.0.1:39217/mcp --header "Authorization: Bearer <token>"
+  ```
+- **Copy Codex config** (paste into `~/.codex/config.toml`)
+  ```toml
+  [mcp_servers.todo-bar]
+  url = "http://127.0.0.1:39217/mcp"
+  http_headers = { Authorization = "Bearer <token>" }
+  ```
+- **Copy MCP JSON config**, for other clients with HTTP support. A client that only speaks stdio can go through a bridge such as [`mcp-remote`](https://www.npmjs.com/package/mcp-remote).
 
-For any other MCP client, use `{"command": "~/Applications/TodoBar.app/Contents/MacOS/todo-bar-mcp"}` (expand `~`).
+Agents can reach the server only while the app is running, so turn on "Launch at login" in the same menu. "New token…" revokes access for every agent that uses the old token. To use another port, run `defaults write io.github.hubertbodek.TodoBar mcpPort -int 4567` and restart the app.
 
 ### Tools
 
@@ -34,36 +45,42 @@ For any other MCP client, use `{"command": "~/Applications/TodoBar.app/Contents/
 | --- | --- |
 | `list_todos` | `status` (`open`/`done`/`all`), `bucket` (`now`/`later`), `query` (text search) |
 | `add_todos` | Add several todos in one call: `title`, `notes`, `bucket`, `links[{url,title}]`, `tags`, `source` |
-| `update_todo` | Patch fields by `id` (a unique prefix is enough). `links` replaces the list, `add_links` appends to it |
+| `update_todo` | Change fields by `id` (a unique prefix is enough). `links` replaces the list, `add_links` appends to it |
 | `complete_todo` | Mark done, or pass `done: false` to reopen |
 | `delete_todo` | Delete permanently |
 
-Example prompt: *"Pull today's daily transcript from Fireflies and add my action items to todo-bar, with timestamp links."*
+Example prompt: *"Turn the action items from today's standup notes into todo-bar todos, with links."*
 
 ## Using the app
 
 - Type in the field and press ⏎. Start with `later:` to file the todo under Later.
-- Click the circle to complete a todo. Click a chip to open its link. Click › to show notes.
-- Hover a row and click the pencil to edit. Links in the editor go one per line, as a bare URL or `[title](url)`.
-- Drag rows to reorder them or to move them between Now and Later.
-- Right-click a row to move it, open all its links, copy it as markdown, copy its id or delete it.
-- The `⋯` menu also has: copy open todos as markdown, show the data file, and launch at login.
+- Click the circle to complete a todo, a chip to open its link, › to show notes.
+- Hover a row and click the pencil to edit. Links go one per line in the editor, as a bare URL or `[title](url)`.
+- Drag rows to reorder them or to move them between Now and Later. Right-click a row for more actions.
 
-## Data
+## Privacy and security
 
-Todos live in `~/Library/Application Support/TodoBar/todos.json`. The file is plain JSON, safe to edit by hand, and fields you leave out fall back to defaults. Every write takes a `flock` and replaces the file atomically, so the app and several agents can write at the same time. Set `TODOBAR_STORE=/path/to/todos.json` to use a different file, for both the app and the MCP server.
+Todo Bar collects nothing; see [PRIVACY.md](PRIVACY.md). The MCP server accepts connections only from `127.0.0.1` and requires the bearer token. It also rejects requests whose `Host` or `Origin` header is not local, so websites open in your browser can't reach it. The app is sandboxed and stores data in `~/Library/Containers/io.github.hubertbodek.TodoBar/Data/Library/Application Support/TodoBar/todos.json`. "Show data file in Finder" opens that location.
 
 ## Development
 
 ```sh
-swift build
-swift test                 # store, link classification, markdown parsing, MCP protocol
-swift run TodoBar          # run without bundling (launch at login is unavailable)
+swift test                         # model, store, links, markdown, MCP protocol and HTTP transport
+open TodoBar.xcodeproj             # or: scripts/build-app.sh
 ```
 
-| Target | Role |
+| Path | Role |
 | --- | --- |
-| `TodoCore` | Model, file store, link classifier, markdown block parser |
-| `TodoMCP` | JSON-RPC/MCP handling (`MCPServer.handle` is a pure request → response function) |
-| `TodoBar` | SwiftUI menu bar app |
-| `todo-bar-mcp` | stdio entry point |
+| `Sources/TodoCore` | Model, file store, link classifier, markdown block parser |
+| `Sources/TodoMCP` | MCP JSON-RPC handling and the loopback HTTP transport |
+| `App/` | The SwiftUI menu bar app (built by `TodoBar.xcodeproj`) |
+| `project.yml` | Source of truth for the Xcode project. Edit it, then run `xcodegen generate` |
+| `Config/` | Build settings. Put your signing team in `Config/Local.xcconfig` (see the `.example`) |
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request.
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The "Todo Bar" name and the app icon are not covered by that license. If you publish your own build, for example on the App Store, use a different name, icon and bundle identifier.

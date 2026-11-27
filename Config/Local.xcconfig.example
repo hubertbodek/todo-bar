@@ -1,0 +1,8 @@
+// Copy to Config/Local.xcconfig (git-ignored) to sign with your Apple Developer account.
+// Find your Team ID at https://developer.apple.com/account (Membership details).
+
+DEVELOPMENT_TEAM = ABCDE12345
+CODE_SIGN_IDENTITY = Apple Development
+
+// Forks publishing their own build must use their own bundle id:
+// PRODUCT_BUNDLE_IDENTIFIER = com.example.TodoBar

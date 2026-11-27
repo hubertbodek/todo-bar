@@ -2,3 +2,6 @@
 build/
 .swiftpm/
 .DS_Store
+Config/Local.xcconfig
+*.xcuserstate
+xcuserdata/
