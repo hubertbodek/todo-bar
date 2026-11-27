@@ -85,8 +85,12 @@ struct ContentView: View {
     // MARK: - List
 
     private var list: some View {
+        // A plain VStack, not a LazyVStack. Rows vary in height (wrapped chips, expanded
+        // notes), and the lazy stack's height estimates kept shifting the scroll offset,
+        // which swapped the visible rows and re-estimated, forever: the panel hung at
+        // 100% CPU. The list is a few dozen rows, so laziness buys nothing.
         ScrollView {
-            LazyVStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
                 section(.focus)
                 section(.now)
                 section(.later)
