@@ -24,6 +24,7 @@ struct ContentView: View {
             }
         }
         .frame(width: 400, height: 560)
+        .background(PanelBackground())
         .onAppear {
             model.reload()
             addFocused = true
@@ -198,6 +199,19 @@ struct ContentView: View {
         }
         .padding(10)
         .background(.bar)
+    }
+}
+
+/// The menu bar window's translucent material turns muddy grey in light mode
+/// over a dark wallpaper, washing out secondary text and chips. Lay an
+/// almost-opaque light backing over it; dark mode keeps the plain material.
+struct PanelBackground: View {
+    @Environment(\.colorScheme) private var colorScheme
+
+    var body: some View {
+        if colorScheme == .light {
+            Color(nsColor: .textBackgroundColor).opacity(0.94)
+        }
     }
 }
 
