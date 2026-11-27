@@ -280,7 +280,7 @@ struct SettingsMenu: View {
                 ))
             }
             Divider()
-            Button("Quit Todo Bar") { NSApplication.shared.terminate(nil) }
+            Button("Quit Agido") { NSApplication.shared.terminate(nil) }
                 .keyboardShortcut("q")
         } label: {
             Image(systemName: "ellipsis.circle")

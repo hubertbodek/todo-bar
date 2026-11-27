@@ -3,7 +3,7 @@ import SwiftUI
 import TodoCore
 
 @main
-struct TodoBarApp: App {
+struct AgidoApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel()
 
@@ -31,12 +31,13 @@ struct MenuBarLabel: View {
     var alert = false
 
     var body: some View {
-        let symbol = alert ? "bell.badge" : count > 0 ? "checklist" : "checklist.checked"
+        // The brand glyph is a template image, so macOS tints it like any menu bar icon.
+        let icon = alert ? Image(systemName: "bell.badge") : Image("MenuBarIcon")
         if count > 0 {
-            Label("\(count)", systemImage: symbol)
+            Label { Text("\(count)") } icon: { icon }
                 .labelStyle(.titleAndIcon)
         } else {
-            Image(systemName: symbol)
+            icon
         }
     }
 }

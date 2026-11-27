@@ -26,13 +26,13 @@ public final class TodoStore: @unchecked Sendable {
     public var directoryURL: URL { fileURL.deletingLastPathComponent() }
     private var lockURL: URL { directoryURL.appendingPathComponent(".todos.lock") }
 
-    /// `$TODOBAR_STORE` if set, else `~/Library/Application Support/TodoBar/todos.json`.
+    /// `$AGIDO_STORE` if set, else `~/Library/Application Support/Agido/todos.json`.
     public static var defaultFileURL: URL {
-        if let path = ProcessInfo.processInfo.environment["TODOBAR_STORE"], !path.isEmpty {
+        if let path = ProcessInfo.processInfo.environment["AGIDO_STORE"], !path.isEmpty {
             return URL(fileURLWithPath: (path as NSString).expandingTildeInPath)
         }
         let support = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        return support.appendingPathComponent("TodoBar/todos.json")
+        return support.appendingPathComponent("Agido/todos.json")
     }
 
     public init(fileURL: URL = TodoStore.defaultFileURL) {

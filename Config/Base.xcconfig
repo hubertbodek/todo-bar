@@ -2,7 +2,7 @@
 // (git-ignored; copy Local.xcconfig.example). Without it the app is signed ad hoc,
 // which is enough to build and run locally.
 
-PRODUCT_BUNDLE_IDENTIFIER = io.github.hubertbodek.TodoBar
+PRODUCT_BUNDLE_IDENTIFIER = io.github.hubertbodek.Agido
 MARKETING_VERSION = 0.2.0
 CURRENT_PROJECT_VERSION = 1
 MACOSX_DEPLOYMENT_TARGET = 14.0

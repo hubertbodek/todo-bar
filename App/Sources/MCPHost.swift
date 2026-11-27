@@ -84,12 +84,12 @@ final class MCPHost {
     }
 
     var claudeCommand: String {
-        "claude mcp add --transport http --scope user todo-bar \(url) --header \"Authorization: Bearer \(token)\""
+        "claude mcp add --transport http --scope user agido \(url) --header \"Authorization: Bearer \(token)\""
     }
 
     var codexConfig: String {
         """
-        [mcp_servers.todo-bar]
+        [mcp_servers.agido]
         url = "\(url)"
         http_headers = { Authorization = "Bearer \(token)" }
         """
@@ -99,7 +99,7 @@ final class MCPHost {
         """
         {
           "mcpServers": {
-            "todo-bar": {
+            "agido": {
               "type": "http",
               "url": "\(url)",
               "headers": { "Authorization": "Bearer \(token)" }

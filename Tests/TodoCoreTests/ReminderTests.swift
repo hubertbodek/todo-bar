@@ -130,7 +130,7 @@ final class ReminderStoreTests: XCTestCase {
     }
 
     override func setUp() {
-        dir = FileManager.default.temporaryDirectory.appendingPathComponent("todobar-rem-\(UUID().uuidString)")
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("agido-rem-\(UUID().uuidString)")
         store = TodoStore(fileURL: dir.appendingPathComponent("todos.json"))
     }
 

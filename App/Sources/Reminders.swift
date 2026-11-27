@@ -5,7 +5,7 @@ import UserNotifications
 
 // MARK: - Notifications
 
-/// Posts at most one Todo Bar notification at a time. A new reminder replaces the previous
+/// Posts at most one Agido notification at a time. A new reminder replaces the previous
 /// notification instead of stacking up, it never plays a sound, and it disappears from
 /// Notification Center once the list has been opened.
 final class ReminderNotifier: NSObject, UNUserNotificationCenterDelegate {
@@ -18,7 +18,7 @@ final class ReminderNotifier: NSObject, UNUserNotificationCenterDelegate {
 
     static let shared = ReminderNotifier()
 
-    private static let requestID = "todobar.reminders"
+    private static let requestID = "agido.reminders"
     private static let singleCategory = "REMINDER"
     private static let groupCategory = "REMINDERS"
 
