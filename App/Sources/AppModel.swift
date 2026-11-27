@@ -59,6 +59,15 @@ final class AppModel {
         todos.filter { !$0.done && $0.bucket == bucket }
     }
 
+    /// Open todos in one section of the list. Now excludes what's in Focus.
+    func items(_ section: ListSection) -> [Todo] {
+        switch section {
+        case .focus: todos.filter(\.isFocused)
+        case .now: open(.now).filter { !$0.isFocused }
+        case .later: open(.later)
+        }
+    }
+
     var completed: [Todo] { todos.filter(\.done) }
     var nowCount: Int { open(.now).count }
 
@@ -96,8 +105,12 @@ final class AppModel {
         perform { try $0.update(id: todo.id, TodoPatch(bucket: bucket)) }
     }
 
-    func reorder(id: String, to bucket: Bucket, before beforeID: String?) {
-        perform { try $0.move(id: id, to: bucket, before: beforeID) }
+    func reorder(id: String, to section: ListSection, before beforeID: String?) {
+        perform { try $0.move(id: id, to: section.bucket, focused: section == .focus, before: beforeID) }
+    }
+
+    func setFocus(_ todo: Todo, _ focused: Bool) {
+        perform { try $0.update(id: todo.id, TodoPatch(focus: focused)) }
     }
 
     func update(_ todo: Todo, _ patch: TodoPatch) {
@@ -234,6 +247,21 @@ final class AppModel {
             } catch {
                 lastError = "Launch at login: \(error.localizedDescription)"
             }
+        }
+    }
+}
+
+/// The list's sections, top to bottom. Focus is the part of Now the user is working on.
+enum ListSection: Hashable {
+    case focus, now, later
+
+    var bucket: Bucket { self == .later ? .later : .now }
+
+    var title: String {
+        switch self {
+        case .focus: "Focus"
+        case .now: "Now"
+        case .later: "Later"
         }
     }
 }

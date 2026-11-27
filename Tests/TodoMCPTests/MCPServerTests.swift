@@ -117,4 +117,22 @@ final class MCPServerTests: XCTestCase {
         XCTAssertFalse(set.isError, set.text)
         XCTAssertNotNil(try store.list()[0].remindAt)
     }
+
+    func testFocus() throws {
+        let added = call("add_todos", ["todos": [["title": "Review ENG-123"], ["title": "Update acme/widgets docs", "bucket": "later"]]])
+        XCTAssertFalse(added.isError, added.text)
+        let later = try store.list(bucket: .later)[0]
+
+        let focused = call("update_todo", ["id": .string(later.id), "focus": true])
+        XCTAssertFalse(focused.isError, focused.text)
+        XCTAssertTrue(focused.text.contains("\"focusedAt\""), focused.text)
+
+        let list = call("list_todos", ["focused": true])
+        XCTAssertTrue(list.text.contains("\"count\" : 1"), list.text)
+        XCTAssertTrue(list.text.contains("Update acme/widgets docs"), list.text)
+        XCTAssertEqual(try store.list(focused: true).first?.bucket, .now)
+
+        XCTAssertFalse(call("update_todo", ["id": .string(later.id), "focus": false]).isError)
+        XCTAssertTrue(try store.list(focused: true).isEmpty)
+    }
 }
