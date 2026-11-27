@@ -3,6 +3,17 @@ import SwiftUI
 import TodoCore
 
 @main
+enum Main {
+    static func main() {
+        // `--snapshot` renders the list to PNGs offscreen and exits, without a menu bar item.
+        if CommandLine.arguments.contains("--snapshot") {
+            Snapshotter.main()
+        } else {
+            AgidoApp.main()
+        }
+    }
+}
+
 struct AgidoApp: App {
     @NSApplicationDelegateAdaptor(AppDelegate.self) private var appDelegate
     @State private var model = AppModel()

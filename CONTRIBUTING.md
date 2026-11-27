@@ -19,6 +19,6 @@ Thanks for helping. Agido should stay small and fast, with no dependencies, so o
 
 ## Pull requests
 
-Keep each PR to one topic. Describe what changed, and add a screenshot for UI changes. CI must pass: `swift test` plus an unsigned Release build.
+Keep each PR to one topic. Describe what changed, and add a screenshot for UI changes (`scripts/snapshot.sh` renders them). CI must pass: `swift test` plus an unsigned Release build.
 
 By contributing, you agree that your contribution is licensed under the MIT License.

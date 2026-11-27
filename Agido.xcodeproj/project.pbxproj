@@ -18,6 +18,7 @@
 		C19668B0BD869CC0D398A11E /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 6D4515EA1318180D2CFB8876 /* PrivacyInfo.xcprivacy */; };
 		DF13366C405B0AC7DCBD4CB1 /* Markdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48C21BD5D319F0530298DA75 /* Markdown.swift */; };
 		E762EF9C9BB159D8831D4172 /* TodoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCCA9F9782BFDAC4CAF07534 /* TodoRow.swift */; };
+		E884507C72B449F0C8AA3462 /* Snapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A1F037C1B888F3173B89C9A /* Snapshot.swift */; };
 		EF3016A91EC7BD54CE6171B3 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A2A2EB3125AA7520F4F94855 /* AppModel.swift */; };
 /* End PBXBuildFile section */
 
@@ -29,10 +30,11 @@
 		873751BDF8E8EAEAE4C6A36B /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
 		8B7B3D6484D56E4FEB1C48A6 /* Agido.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Agido.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		93F1259F8B3C6BC1FD32835E /* AgidoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgidoApp.swift; sourceTree = "<group>"; };
+		9A1F037C1B888F3173B89C9A /* Snapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshot.swift; sourceTree = "<group>"; };
 		A2A2EB3125AA7520F4F94855 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		B5934672E197520050320521 /* MCPHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPHost.swift; sourceTree = "<group>"; };
-		B84958B589E0AA0C758A3E84 /* t3-be2530a7-d6b5a61cc7ccff1e */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "t3-be2530a7-d6b5a61cc7ccff1e"; path = .; sourceTree = SOURCE_ROOT; };
 		C1AECCA0BF2AACF09297B5D5 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
+		FA0A37E63F9A2F34D9B7F0CB /* t3-b033e4c8-1001b02b45e4427f */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "t3-b033e4c8-1001b02b45e4427f"; path = .; sourceTree = SOURCE_ROOT; };
 		FC2F44DADE400C34AFBF1978 /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		FCCA9F9782BFDAC4CAF07534 /* TodoRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoRow.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -95,6 +97,7 @@
 				48C21BD5D319F0530298DA75 /* Markdown.swift */,
 				B5934672E197520050320521 /* MCPHost.swift */,
 				873751BDF8E8EAEAE4C6A36B /* Reminders.swift */,
+				9A1F037C1B888F3173B89C9A /* Snapshot.swift */,
 				FCCA9F9782BFDAC4CAF07534 /* TodoRow.swift */,
 			);
 			path = Sources;
@@ -103,7 +106,7 @@
 		C0DD8813B9DE69715581F600 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				B84958B589E0AA0C758A3E84 /* t3-be2530a7-d6b5a61cc7ccff1e */,
+				FA0A37E63F9A2F34D9B7F0CB /* t3-b033e4c8-1001b02b45e4427f */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -202,6 +205,7 @@
 				5ADDD559C4586789D15E9F1C /* MCPHost.swift in Sources */,
 				DF13366C405B0AC7DCBD4CB1 /* Markdown.swift in Sources */,
 				65E70FC4CF66F348EA784219 /* Reminders.swift in Sources */,
+				E884507C72B449F0C8AA3462 /* Snapshot.swift in Sources */,
 				E762EF9C9BB159D8831D4172 /* TodoRow.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

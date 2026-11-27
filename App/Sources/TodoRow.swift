@@ -4,6 +4,7 @@ import TodoCore
 
 struct TodoRow: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.snapshot) private var snapshot
     let todo: Todo
     let isExpanded: Bool
     let toggleExpanded: () -> Void
@@ -127,6 +128,7 @@ struct TodoRow: View {
         )
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
+        .onAppear { if let snapshot { hovering = snapshot.hoveredID == todo.id } }
         .contextMenu { contextMenu }
     }
 
