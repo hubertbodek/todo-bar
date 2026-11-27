@@ -97,4 +97,24 @@ final class MCPServerTests: XCTestCase {
         XCTAssertTrue(call("list_todos", ["status": "weird"]).isError)
         XCTAssertTrue(call("no_such_tool", [:]).isError)
     }
+
+    func testRemindAt() throws {
+        let add = call("add_todos", ["todos": [["title": "Check deploy", "remind_at": "2026-11-28T09:00:00+01:00"]]])
+        XCTAssertFalse(add.isError, add.text)
+        XCTAssertTrue(add.text.contains("\"remindAt\" : \"2026-11-28T08:00:00Z\""), add.text)
+        let todo = try store.list()[0]
+        XCTAssertEqual(todo.bucket, .later)
+        XCTAssertEqual(todo.remindAt, ReminderParser.parseISO("2026-11-28T08:00:00Z"))
+
+        XCTAssertTrue(call("update_todo", ["id": .string(todo.id), "remind_at": "next friday"]).isError)
+
+        let cleared = call("update_todo", ["id": .string(todo.id), "remind_at": ""])
+        XCTAssertFalse(cleared.isError, cleared.text)
+        XCTAssertNil(try store.list()[0].remindAt)
+        XCTAssertEqual(try store.list()[0].bucket, .later)
+
+        let set = call("update_todo", ["id": .string(todo.id), "remind_at": "2026-12-01T10:00"])
+        XCTAssertFalse(set.isError, set.text)
+        XCTAssertNotNil(try store.list()[0].remindAt)
+    }
 }

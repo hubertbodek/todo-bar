@@ -9,17 +9,47 @@ final class AppModel {
     private(set) var todos: [Todo] = []
     var lastError: String?
 
+    /// Todos whose reminder went off while the list was closed. Drives the menu bar bell.
+    private(set) var unseenReminderIDs: Set<String> = []
+    /// Whether the menu bar window is on screen. Opening it counts as seeing the reminders.
+    var popoverVisible = false {
+        didSet { if popoverVisible, !oldValue { markRemindersSeen() } }
+    }
+    var notificationsEnabled: Bool {
+        didSet { UserDefaults.standard.set(notificationsEnabled, forKey: Self.notificationsKey) }
+    }
+    var workHoursOnly: Bool {
+        didSet { UserDefaults.standard.set(workHoursOnly, forKey: Self.workHoursKey) }
+    }
+
     let store: TodoStore
     let mcp: MCPHost
     @ObservationIgnored private var watcher: DirectoryWatcher?
+    @ObservationIgnored private var reminderTimer: Timer?
+    @ObservationIgnored private var wakeObserver: NSObjectProtocol?
+    @ObservationIgnored private let notifier = ReminderNotifier.shared
+
+    private static let notificationsKey = "reminderNotifications"
+    private static let workHoursKey = "reminderWorkHoursOnly"
 
     init(store: TodoStore = TodoStore()) {
         self.store = store
+        let defaults = UserDefaults.standard
+        notificationsEnabled = defaults.object(forKey: Self.notificationsKey) as? Bool ?? true
+        workHoursOnly = defaults.object(forKey: Self.workHoursKey) as? Bool ?? true
         mcp = MCPHost(store: store)
+        notifier.activate()
+        notifier.onAction = { [weak self] in self?.handle($0) }
         reload()
         // The MCP server writes from its own queue, and people may edit the file by hand.
         watcher = DirectoryWatcher(url: store.directoryURL) { [weak self] in
             self?.reload()
+        }
+        // Timers don't run while the Mac sleeps; catch up on anything that came due.
+        wakeObserver = NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.didWakeNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkReminders() }
         }
     }
 
@@ -39,6 +69,8 @@ final class AppModel {
             let fresh = TodoStore.sorted(try store.load())
             if fresh != todos { todos = fresh }
             lastError = nil
+            scheduleReminderCheck()
+            pruneUnseenReminders()
         } catch {
             lastError = error.localizedDescription
         }
@@ -86,6 +118,96 @@ final class AppModel {
             reload()
         } catch {
             lastError = error.localizedDescription
+        }
+    }
+
+    // MARK: - Reminders
+
+    var hasUnseenReminders: Bool { !unseenReminderIDs.isEmpty }
+
+    var workHours: WorkHours? { workHoursOnly ? .standard : nil }
+
+    func reminderPresets(now: Date = Date()) -> [ReminderPreset] {
+        ReminderPreset.presets(now: now, workHours: workHours)
+    }
+
+    /// A typed time, moved into work hours when needed.
+    func resolveReminder(_ text: String, now: Date = Date()) -> (date: Date, moved: Bool)? {
+        guard let date = ReminderParser.parse(text, now: now) else { return nil }
+        let clamped = workHours?.clamp(date, calendar: .current) ?? date
+        return (clamped, clamped != date)
+    }
+
+    func remind(_ todo: Todo, at date: Date) {
+        remind(id: todo.id, at: date)
+        if notificationsEnabled { notifier.requestAuthorization() }
+    }
+
+    func clearReminder(_ todo: Todo) {
+        perform { try $0.update(id: todo.id, TodoPatch(remindAt: .clear)) }
+    }
+
+    private func remind(id: String, at date: Date) {
+        perform { try $0.update(id: id, TodoPatch(remindAt: .set(date))) }
+    }
+
+    /// Moves due todos to Now and, if the list is closed, rings the bell and posts one notification.
+    func checkReminders() {
+        do {
+            let fired = try store.fireDueReminders(now: Date())
+            reload()
+            guard !fired.isEmpty, !popoverVisible else { return }
+            unseenReminderIDs.formUnion(fired.map(\.id))
+            if notificationsEnabled {
+                notifier.show(todos.filter { unseenReminderIDs.contains($0.id) })
+            }
+        } catch {
+            lastError = error.localizedDescription
+        }
+    }
+
+    /// One timer for the next reminder, rebuilt on every reload.
+    private func scheduleReminderCheck() {
+        reminderTimer?.invalidate()
+        reminderTimer = nil
+        guard let next = todos.filter({ !$0.done }).compactMap(\.remindAt).min() else { return }
+        let timer = Timer(timeInterval: max(next.timeIntervalSinceNow, 0) + 0.5, repeats: false) { [weak self] _ in
+            MainActor.assumeIsolated { self?.checkReminders() }
+        }
+        timer.tolerance = 1
+        RunLoop.main.add(timer, forMode: .common)
+        reminderTimer = timer
+    }
+
+    private func markRemindersSeen() {
+        unseenReminderIDs = []
+        notifier.clear()
+    }
+
+    /// Forget reminders that were dealt with elsewhere (e.g. completed by an agent).
+    private func pruneUnseenReminders() {
+        let due = Set(todos.filter(\.isDue).map(\.id))
+        let remaining = unseenReminderIDs.intersection(due)
+        guard remaining != unseenReminderIDs else { return }
+        unseenReminderIDs = remaining
+        if remaining.isEmpty { notifier.clear() }
+    }
+
+    private func handle(_ action: ReminderNotifier.Action) {
+        let calendar = Calendar.current
+        switch action {
+        case .open:
+            if !popoverVisible { MenuBarPopover.open() }
+        case .done(let id):
+            perform { try $0.setDone(id: id) }
+        case .inAnHour(let id):
+            let date = Date().addingTimeInterval(3600)
+            remind(id: id, at: workHours?.clamp(date, calendar: calendar) ?? date)
+        case .tomorrow(let id):
+            let tomorrow = calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: Date()))!
+            let date = workHours?.nextStart(onOrAfter: tomorrow, calendar: calendar)
+                ?? calendar.date(bySettingHour: 9, minute: 0, second: 0, of: tomorrow)!
+            remind(id: id, at: date)
         }
     }
 

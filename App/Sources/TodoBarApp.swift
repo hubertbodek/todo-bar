@@ -12,7 +12,7 @@ struct TodoBarApp: App {
             ContentView()
                 .environment(model)
         } label: {
-            MenuBarLabel(count: model.nowCount)
+            MenuBarLabel(count: model.nowCount, alert: model.hasUnseenReminders)
         }
         .menuBarExtraStyle(.window)
     }
@@ -27,13 +27,16 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
 struct MenuBarLabel: View {
     let count: Int
+    /// A reminder went off and the list hasn't been opened since.
+    var alert = false
 
     var body: some View {
+        let symbol = alert ? "bell.badge" : count > 0 ? "checklist" : "checklist.checked"
         if count > 0 {
-            Label("\(count)", systemImage: "checklist")
+            Label("\(count)", systemImage: symbol)
                 .labelStyle(.titleAndIcon)
         } else {
-            Image(systemName: "checklist.checked")
+            Image(systemName: symbol)
         }
     }
 }

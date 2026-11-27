@@ -25,6 +25,7 @@ struct ContentView: View {
         }
         .frame(width: 400, height: 560)
         .background(PanelBackground())
+        .background(WindowVisibilityReader { model.popoverVisible = $0 })
         .onAppear {
             model.reload()
             addFocused = true
@@ -261,6 +262,16 @@ struct SettingsMenu: View {
                 }
                 Button("Show data file in Finder") { model.revealStore() }
                 Button("Reload") { model.reload() }
+            }
+            Section("Reminders") {
+                Toggle("Notifications", isOn: Binding(
+                    get: { model.notificationsEnabled },
+                    set: { model.notificationsEnabled = $0 }
+                ))
+                Toggle("Keep reminders in work hours (Mon–Fri, 9–17)", isOn: Binding(
+                    get: { model.workHoursOnly },
+                    set: { model.workHoursOnly = $0 }
+                ))
             }
             if model.isBundled {
                 Toggle("Launch at login", isOn: Binding(
