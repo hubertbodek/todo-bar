@@ -9,12 +9,15 @@ struct TodoRow: View {
     let toggleExpanded: () -> Void
     let edit: () -> Void
     @State private var hovering = false
+    @State private var showingReminder = false
+    @State private var focusCustomTime = false
 
     private var chips: [LinkInfo] {
         todo.allLinks.compactMap { LinkClassifier.classify($0.url, title: $0.title) }
     }
 
     private var hasNotes: Bool { !(todo.notes ?? "").isEmpty }
+    private var showActions: Bool { hovering || showingReminder }
 
     var body: some View {
         HStack(alignment: .top, spacing: 9) {
@@ -49,7 +52,11 @@ struct TodoRow: View {
                         .padding(.top, 2)
                 }
 
-                if isExpanded || hovering, let meta = metaLine {
+                if todo.isDue, let due = todo.remindedAt {
+                    Text("Due \(ReminderText.short(due))")
+                        .font(.caption2.weight(.medium))
+                        .foregroundStyle(Color.accentColor)
+                } else if isExpanded || hovering, let meta = metaLine {
                     Text(meta)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
@@ -58,7 +65,33 @@ struct TodoRow: View {
             }
             .frame(maxWidth: .infinity, alignment: .leading)
 
-            VStack(spacing: 6) {
+            HStack(alignment: .top, spacing: 4) {
+                // The reminder time and the hover actions share one spot, so hovering doesn't reflow the title.
+                ZStack(alignment: .topTrailing) {
+                    if let remindAt = todo.remindAt, !todo.done {
+                        Text(ReminderText.short(remindAt))
+                            .font(.caption)
+                            .monospacedDigit()
+                            .foregroundStyle(.secondary)
+                            .padding(.top, 1)
+                            .opacity(showActions ? 0 : 1)
+                    }
+                    HStack(spacing: 2) {
+                        if !todo.done {
+                            iconButton("alarm", help: "Remind me") {
+                                focusCustomTime = false
+                                showingReminder = true
+                            }
+                            .popover(isPresented: $showingReminder, arrowEdge: .bottom) {
+                                ReminderPicker(todo: todo, focusField: focusCustomTime) { showingReminder = false }
+                                    .environment(model)
+                            }
+                        }
+                        iconButton("pencil", help: "Edit", action: edit)
+                    }
+                    .opacity(showActions ? 1 : 0)
+                    .allowsHitTesting(showActions)
+                }
                 if hasNotes {
                     Button(action: toggleExpanded) {
                         Image(systemName: "chevron.right")
@@ -71,22 +104,19 @@ struct TodoRow: View {
                     .foregroundStyle(.secondary)
                     .help(isExpanded ? "Hide notes" : "Show notes")
                 }
-                if hovering {
-                    Button(action: edit) {
-                        Image(systemName: "pencil")
-                            .font(.system(size: 11))
-                            .frame(width: 16, height: 16)
-                            .contentShape(Rectangle())
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(.secondary)
-                    .help("Edit")
-                }
             }
-            .frame(width: 16)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 7)
+        .overlay(alignment: .topLeading) {
+            if todo.isDue {
+                Circle()
+                    .fill(Color.accentColor)
+                    .frame(width: 6, height: 6)
+                    .offset(x: 5, y: 13)
+                    .help("Reminder")
+            }
+        }
         .background(
             RoundedRectangle(cornerRadius: 7)
                 .fill(hovering ? AnyShapeStyle(.quaternary.opacity(0.45)) : AnyShapeStyle(.clear))
@@ -97,8 +127,21 @@ struct TodoRow: View {
         .contextMenu { contextMenu }
     }
 
+    private func iconButton(_ symbol: String, help: String, action: @escaping () -> Void) -> some View {
+        Button(action: action) {
+            Image(systemName: symbol)
+                .font(.system(size: 11))
+                .frame(width: 16, height: 16)
+                .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .foregroundStyle(.secondary)
+        .help(help)
+    }
+
     private var metaLine: String? {
         var parts: [String] = []
+        if let remindAt = todo.remindAt, !todo.done { parts.append("Reminds \(ReminderText.short(remindAt))") }
         if let source = todo.source { parts.append(source) }
         if !todo.tags.isEmpty { parts.append(todo.tags.map { "#\($0)" }.joined(separator: " ")) }
         if todo.done, let completed = todo.completedAt {
@@ -115,6 +158,24 @@ struct TodoRow: View {
         Button(todo.done ? "Mark as not done" : "Mark as done") { model.toggle(todo) }
         Button("Edit…", action: edit)
         if !todo.done {
+            Menu("Remind me") {
+                ForEach(model.reminderPresets()) { preset in
+                    Button("\(preset.title)  (\(ReminderText.presetDetail(preset.date)))") {
+                        model.remind(todo, at: preset.date)
+                    }
+                }
+                Divider()
+                Button("Custom…") {
+                    // Let the context menu close before the popover opens.
+                    DispatchQueue.main.async {
+                        focusCustomTime = true
+                        showingReminder = true
+                    }
+                }
+                if todo.remindAt != nil || todo.isDue {
+                    Button(todo.isDue ? "Dismiss reminder" : "Clear reminder") { model.clearReminder(todo) }
+                }
+            }
             if todo.bucket == .now {
                 Button("Move to Later") { withAnimation(.snappy) { model.move(todo, to: .later) } }
             } else {

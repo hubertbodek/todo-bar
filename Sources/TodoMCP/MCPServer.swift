@@ -5,7 +5,7 @@ import TodoCore
 /// request → response function; `MCPHTTPHandler` puts it on HTTP.
 public final class MCPServer: Sendable {
     public static let serverName = "todo-bar"
-    public static let serverVersion = "0.2.0"
+    public static let serverVersion = "0.3.0"
     static let supportedProtocolVersions = ["2025-06-18", "2025-03-26", "2024-11-05"]
 
     let store: TodoStore
@@ -73,7 +73,8 @@ public final class MCPServer: Sendable {
                         bucket: try bucket(item["bucket"]) ?? .now,
                         links: try links(item["links"]) ?? [],
                         tags: strings(item["tags"]) ?? [],
-                        source: item["source"]?.stringValue
+                        source: item["source"]?.stringValue,
+                        remindAt: try reminderDate(item["remind_at"])
                     )
                 }
                 return Self.toolText(Self.encode(ListPayload(try store.add(drafts))))
@@ -87,7 +88,8 @@ public final class MCPServer: Sendable {
                     links: try links(args["links"]),
                     addLinks: try links(args["add_links"]) ?? [],
                     tags: strings(args["tags"]),
-                    source: args["source"]?.stringValue
+                    source: args["source"]?.stringValue,
+                    remindAt: try reminderChange(args["remind_at"])
                 )
                 return Self.toolText(Self.encode(try store.update(id: id, patch)))
             case "complete_todo":
@@ -118,6 +120,21 @@ public final class MCPServer: Sendable {
         guard let raw = value?.stringValue else { return nil }
         guard let bucket = Bucket(rawValue: raw.lowercased()) else { throw ToolError("bucket must be 'now' or 'later'") }
         return bucket
+    }
+
+    private func reminderDate(_ value: JSONValue?) throws -> Date? {
+        guard let raw = value?.stringValue, !raw.isEmpty else { return nil }
+        guard let date = ReminderParser.parseISO(raw) else {
+            throw ToolError("remind_at must be an ISO 8601 date-time, e.g. 2026-11-28T09:00:00+01:00")
+        }
+        return date
+    }
+
+    /// An empty string clears the reminder.
+    private func reminderChange(_ value: JSONValue?) throws -> ReminderChange? {
+        guard let raw = value?.stringValue else { return nil }
+        if raw.trimmingCharacters(in: .whitespaces).isEmpty { return .clear }
+        return .set(try reminderDate(value)!)
     }
 
     private func strings(_ value: JSONValue?) -> [String]? {
@@ -173,8 +190,10 @@ public final class MCPServer: Sendable {
     Titles are one short imperative line (inline markdown allowed, written in the user's language). \
     Put context in notes (markdown). Attach every relevant URL (GitHub PRs/issues, Linear issues, Slack \
     threads, Fireflies timestamps, T3 threads, docs) in links with a short title; the app renders them as \
-    one-click chips. bucket 'now' = to do today/next, 'later' = optional or backlog. Set source to where \
-    the todo came from (e.g. "Daily 2026-11-26").
+    one-click chips. bucket 'now' = to do today/next, 'later' = not now (backlog, or waiting for a reminder). \
+    Set source to where the todo came from (e.g. "Daily 2026-11-26"). When the user asks to be reminded \
+    at a time, set remind_at: the todo waits in Later and comes back to the top of Now at that time, with a \
+    quiet notification. Don't set remind_at unless the user asks for a reminder.
     """
 
     static let linkSchema: JSONValue = [
@@ -189,7 +208,8 @@ public final class MCPServer: Sendable {
     static let todoProperties: [String: JSONValue] = [
         "title": ["type": "string", "description": "One short imperative line. Inline markdown allowed (**bold**, `code`, [text](url))."],
         "notes": ["type": "string", "description": "Optional markdown body: context, steps, quotes, sub-checklists (- [ ] …)."],
-        "bucket": ["type": "string", "enum": ["now", "later"], "description": "now = do today/next (default), later = optional/backlog."],
+        "bucket": ["type": "string", "enum": ["now", "later"], "description": "now = do today/next (default), later = not now (backlog, or waiting for remind_at)."],
+        "remind_at": ["type": "string", "description": "Only when the user asks to be reminded. ISO 8601 date-time, e.g. 2026-11-28T09:00:00+01:00 (without an offset: the user's local time). The todo waits in Later until then, then moves to the top of Now and the user gets a notification. In update_todo, an empty string removes the reminder."],
         "links": ["type": "array", "items": linkSchema, "description": "Related links shown as clickable chips."],
         "tags": ["type": "array", "items": ["type": "string"], "description": "Optional short tags, e.g. project names."],
         "source": ["type": "string", "description": "Where this came from, e.g. 'Daily 2026-11-26 (Fireflies)'."],

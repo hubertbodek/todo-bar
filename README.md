@@ -44,12 +44,14 @@ Agents can reach the server only while the app is running, so turn on "Launch at
 | Tool | What it does |
 | --- | --- |
 | `list_todos` | `status` (`open`/`done`/`all`), `bucket` (`now`/`later`), `query` (text search) |
-| `add_todos` | Add several todos in one call: `title`, `notes`, `bucket`, `links[{url,title}]`, `tags`, `source` |
-| `update_todo` | Change fields by `id` (a unique prefix is enough). `links` replaces the list, `add_links` appends to it |
+| `add_todos` | Add several todos in one call: `title`, `notes`, `bucket`, `links[{url,title}]`, `tags`, `source`, `remind_at` |
+| `update_todo` | Change fields by `id` (a unique prefix is enough). `links` replaces the list, `add_links` appends to it, `remind_at: ""` removes the reminder |
 | `complete_todo` | Mark done, or pass `done: false` to reopen |
 | `delete_todo` | Delete permanently |
 
 Example prompt: *"Turn the action items from today's standup notes into todo-bar todos, with links."*
+
+`remind_at` is an ISO 8601 date-time, such as `2026-11-28T09:00:00+01:00`. Without an offset it is local time. Agents are told to set it only when you ask for a reminder: *"Remind me on Friday to check acme/widgets#42."*
 
 ## Using the app
 
@@ -57,6 +59,16 @@ Example prompt: *"Turn the action items from today's standup notes into todo-bar
 - Click the circle to complete a todo, a chip to open its link, › to show notes.
 - Hover a row and click the pencil to edit. Links go one per line in the editor, as a bare URL or `[title](url)`.
 - Drag rows to reorder them or to move them between Now and Later. Right-click a row for more actions.
+
+### Reminders
+
+A reminder means "not now, bring this back at that time":
+
+- Hover a row and click the alarm clock, or right-click and choose **Remind me**. The quick choices depend on the time of day. Under **Custom** you can type `fri 14:00`, `tomorrow 10`, `in 2h` or `16:30`.
+- The todo waits at the top of Later with its time on the right. Moving it back to Now removes the reminder.
+- When the time comes, the todo moves to the top of Now with a blue dot. The menu bar icon turns into a bell until you open the list, and you get one silent notification with Done, In 1 hour and Tomorrow. Several reminders share one notification, and opening the list clears it.
+- The ⋯ menu turns notifications off, and keeps reminders in work hours (Mon–Fri, 9–17). With work hours on, a time you pick after hours moves to the next morning. Times set by agents are kept as given.
+- Reminders need the app to be running, like the MCP server.
 
 ## Privacy and security
 

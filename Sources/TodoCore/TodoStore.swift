@@ -121,18 +121,21 @@ extension TodoStore {
             for draft in drafts {
                 let id = Self.makeID(avoiding: ids)
                 ids.insert(id)
-                let maxOrder = (todos + added).filter { $0.bucket == draft.bucket }.map(\.order).max() ?? 0
+                // A todo with a reminder waits in Later until it's due.
+                let bucket = draft.remindAt == nil ? draft.bucket : .later
+                let maxOrder = (todos + added).filter { $0.bucket == bucket }.map(\.order).max() ?? 0
                 added.append(Todo(
                     id: id,
                     title: draft.title.trimmingCharacters(in: .whitespacesAndNewlines),
                     notes: draft.notes.flatMap { $0.isEmpty ? nil : $0 },
-                    bucket: draft.bucket,
+                    bucket: bucket,
                     links: draft.links,
                     tags: draft.tags,
                     source: draft.source.flatMap { $0.isEmpty ? nil : $0 },
                     order: maxOrder + 1,
                     createdAt: now,
-                    updatedAt: now
+                    updatedAt: now,
+                    remindAt: draft.remindAt
                 ))
             }
             todos.append(contentsOf: added)
@@ -159,11 +162,30 @@ extension TodoStore {
             }
             if let bucket = patch.bucket, bucket != todo.bucket {
                 todo.bucket = bucket
-                todo.order = (todos.filter { $0.bucket == bucket }.map(\.order).max() ?? 0) + 1
+                todo.order = Self.endOrder(of: bucket, in: todos)
+                Self.applyBucketChange(to: &todo)
+            }
+            switch patch.remindAt {
+            case .set(let date)?:
+                todo.remindAt = date
+                todo.remindedAt = nil
+                if todo.bucket != .later {
+                    todo.bucket = .later
+                    todo.order = Self.endOrder(of: .later, in: todos)
+                }
+            case .clear?:
+                todo.remindAt = nil
+                todo.remindedAt = nil
+            case nil:
+                break
             }
             if let done = patch.done, done != todo.done {
                 todo.done = done
                 todo.completedAt = done ? Date() : nil
+                if done {
+                    todo.remindAt = nil
+                    todo.remindedAt = nil
+                }
             }
             todo.updatedAt = Date()
             todos[index] = todo
@@ -208,9 +230,36 @@ extension TodoStore {
             } else {
                 newOrder = (siblings.last?.order ?? 0) + 1
             }
-            todos[index].bucket = bucket
+            if todos[index].bucket != bucket {
+                todos[index].bucket = bucket
+                Self.applyBucketChange(to: &todos[index])
+            }
             todos[index].order = newOrder
             todos[index].updatedAt = Date()
+        }
+    }
+
+    /// Moves every todo whose reminder time has come to the top of Now and marks it as due.
+    /// Returns the todos it moved, latest reminder first. Writes nothing when none are due.
+    @discardableResult
+    public func fireDueReminders(now: Date = Date()) throws -> [Todo] {
+        guard try load().contains(where: { $0.reminderIsDue(at: now) }) else { return [] }
+        return try mutate { todos in
+            let due = todos.indices
+                .filter { todos[$0].reminderIsDue(at: now) }
+                .sorted { todos[$0].remindAt! < todos[$1].remindAt! }
+            var top = todos.filter { $0.bucket == .now && !$0.done }.map(\.order).min() ?? 1
+            var fired: [Todo] = []
+            for index in due {
+                top -= 1
+                todos[index].bucket = .now
+                todos[index].order = top
+                todos[index].remindedAt = todos[index].remindAt
+                todos[index].remindAt = nil
+                todos[index].updatedAt = now
+                fired.insert(todos[index], at: 0)
+            }
+            return fired
         }
     }
 
@@ -234,16 +283,33 @@ extension TodoStore {
 
     // MARK: - Helpers
 
-    /// Open todos first (now, then later, by manual order), then done todos, most recently completed first.
+    /// Open todos first (now, then later), then done todos, most recently completed first.
+    /// Inside a bucket, todos with a reminder come first, soonest first; the rest keep their manual order.
     public static func sorted(_ todos: [Todo]) -> [Todo] {
         let bucketRank: [Bucket: Int] = [.now: 0, .later: 1]
         return todos.sorted { a, b in
             if a.done != b.done { return !a.done }
             if a.done { return (a.completedAt ?? .distantPast) > (b.completedAt ?? .distantPast) }
             if a.bucket != b.bucket { return bucketRank[a.bucket]! < bucketRank[b.bucket]! }
+            switch (a.remindAt, b.remindAt) {
+            case let (x?, y?) where x != y: return x < y
+            case (.some, nil): return true
+            case (nil, .some): return false
+            default: break
+            }
             if a.order != b.order { return a.order < b.order }
             return a.createdAt < b.createdAt
         }
+    }
+
+    static func endOrder(of bucket: Bucket, in todos: [Todo]) -> Double {
+        (todos.filter { $0.bucket == bucket }.map(\.order).max() ?? 0) + 1
+    }
+
+    /// A todo moved by hand to another bucket loses its due marker; moved to Now, it also loses its reminder.
+    static func applyBucketChange(to todo: inout Todo) {
+        todo.remindedAt = nil
+        if todo.bucket == .now { todo.remindAt = nil }
     }
 
     /// Exact id match, or a unique prefix (agents sometimes truncate ids).

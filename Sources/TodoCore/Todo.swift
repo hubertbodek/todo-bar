@@ -1,6 +1,7 @@
 import Foundation
 
-/// Where a todo sits. `now` is what you're working on today; `later` is the backlog of options.
+/// Where a todo sits. `now` is what you're working on today; `later` is everything that isn't for now:
+/// the backlog, plus todos waiting for a reminder (`Todo.remindAt`).
 public enum Bucket: String, Codable, CaseIterable, Sendable {
     case now
     case later
@@ -41,6 +42,11 @@ public struct Todo: Codable, Identifiable, Hashable, Sendable {
     public var createdAt: Date
     public var updatedAt: Date
     public var completedAt: Date?
+    /// When the todo comes back to Now. Until then it waits in Later.
+    public var remindAt: Date?
+    /// Set when a reminder went off (to the time it was due). The app marks the todo as due
+    /// until it is done, moved, or given a new reminder.
+    public var remindedAt: Date?
 
     public init(
         id: String,
@@ -54,7 +60,9 @@ public struct Todo: Codable, Identifiable, Hashable, Sendable {
         order: Double = 0,
         createdAt: Date = Date(),
         updatedAt: Date = Date(),
-        completedAt: Date? = nil
+        completedAt: Date? = nil,
+        remindAt: Date? = nil,
+        remindedAt: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -68,10 +76,12 @@ public struct Todo: Codable, Identifiable, Hashable, Sendable {
         self.createdAt = createdAt
         self.updatedAt = updatedAt
         self.completedAt = completedAt
+        self.remindAt = remindAt
+        self.remindedAt = remindedAt
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, title, notes, bucket, done, links, tags, source, order, createdAt, updatedAt, completedAt
+        case id, title, notes, bucket, done, links, tags, source, order, createdAt, updatedAt, completedAt, remindAt, remindedAt
     }
 
     // Lenient decoding: the JSON file is meant to be hand- and agent-editable,
@@ -91,6 +101,20 @@ public struct Todo: Codable, Identifiable, Hashable, Sendable {
         createdAt = try c.decodeIfPresent(Date.self, forKey: .createdAt) ?? Date()
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? createdAt
         completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
+        remindAt = try c.decodeIfPresent(Date.self, forKey: .remindAt)
+        remindedAt = try c.decodeIfPresent(Date.self, forKey: .remindedAt)
+    }
+
+    /// Waiting in Later for its reminder.
+    public var isScheduled: Bool { !done && remindAt != nil }
+
+    /// Its reminder went off and it hasn't been dealt with yet.
+    public var isDue: Bool { !done && remindedAt != nil }
+
+    /// The reminder time has come, but `TodoStore.fireDueReminders` hasn't moved it to Now yet.
+    public func reminderIsDue(at now: Date) -> Bool {
+        guard !done, let remindAt else { return false }
+        return remindAt <= now
     }
 
     /// Explicit links plus any links written inside the title or notes, deduplicated by URL.
@@ -124,6 +148,8 @@ public struct TodoDraft: Sendable {
     public var links: [TodoLink]
     public var tags: [String]
     public var source: String?
+    /// Files the todo under Later until this time.
+    public var remindAt: Date?
 
     public init(
         title: String,
@@ -131,7 +157,8 @@ public struct TodoDraft: Sendable {
         bucket: Bucket = .now,
         links: [TodoLink] = [],
         tags: [String] = [],
-        source: String? = nil
+        source: String? = nil,
+        remindAt: Date? = nil
     ) {
         self.title = title
         self.notes = notes
@@ -139,7 +166,16 @@ public struct TodoDraft: Sendable {
         self.links = links
         self.tags = tags
         self.source = source
+        self.remindAt = remindAt
     }
+}
+
+/// How a patch changes a todo's reminder.
+public enum ReminderChange: Sendable, Equatable {
+    /// Moves the todo to Later until `date`.
+    case set(Date)
+    /// Removes the reminder and the due marker.
+    case clear
 }
 
 /// Partial update. `nil` leaves a field alone; an empty string clears `notes`/`source`.
@@ -154,6 +190,7 @@ public struct TodoPatch: Sendable {
     public var addLinks: [TodoLink]
     public var tags: [String]?
     public var source: String?
+    public var remindAt: ReminderChange?
 
     public init(
         title: String? = nil,
@@ -163,7 +200,8 @@ public struct TodoPatch: Sendable {
         links: [TodoLink]? = nil,
         addLinks: [TodoLink] = [],
         tags: [String]? = nil,
-        source: String? = nil
+        source: String? = nil,
+        remindAt: ReminderChange? = nil
     ) {
         self.title = title
         self.notes = notes
@@ -173,5 +211,6 @@ public struct TodoPatch: Sendable {
         self.addLinks = addLinks
         self.tags = tags
         self.source = source
+        self.remindAt = remindAt
     }
 }

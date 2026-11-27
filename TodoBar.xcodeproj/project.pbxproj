@@ -12,6 +12,7 @@
 		580E38EAC6E8291C55064476 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDA92645E6E0C807F195A373 /* AppModel.swift */; };
 		67F2A8294795DDCEE6386D35 /* LinkChip.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53C443D772936835F6EC0FAA /* LinkChip.swift */; };
 		B1D9B87BF6DEAA29DF72DF81 /* TodoRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 63A10339D41CE6C462BC5703 /* TodoRow.swift */; };
+		B585B1E15C86B9A3ADD0C6EC /* Reminders.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A531A1EB5C9696AAABA9180 /* Reminders.swift */; };
 		BD6AE9771D35CBD67D5D9719 /* TodoMCP in Frameworks */ = {isa = PBXBuildFile; productRef = 2F69AFE0D18A554AAD026501 /* TodoMCP */; };
 		C2E3B3D949ED117721DC5881 /* TodoCore in Frameworks */ = {isa = PBXBuildFile; productRef = BFFC33624C8136198188322D /* TodoCore */; };
 		C44285A63E94D301F51FF981 /* container-migration.plist in Resources */ = {isa = PBXBuildFile; fileRef = 85504C3E4178438623E1713E /* container-migration.plist */; };
@@ -22,6 +23,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
+		1A6B0C0F240305CE6E5A0101 /* t3-da801ad9-4171b31f880f966d */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "t3-da801ad9-4171b31f880f966d"; path = .; sourceTree = SOURCE_ROOT; };
 		29DA2592707B379702895A43 /* TodoBar.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TodoBar.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		53C443D772936835F6EC0FAA /* LinkChip.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LinkChip.swift; sourceTree = "<group>"; };
 		57A3A7F015C7B63D2D327455 /* MCPHost.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPHost.swift; sourceTree = "<group>"; };
@@ -29,10 +31,10 @@
 		667161E428FCE2376E9A618B /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
 		768B63C4E8E6E30CDD72F6EE /* TodoBarApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodoBarApp.swift; sourceTree = "<group>"; };
 		85504C3E4178438623E1713E /* container-migration.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = "container-migration.plist"; sourceTree = "<group>"; };
+		8A531A1EB5C9696AAABA9180 /* Reminders.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Reminders.swift; sourceTree = "<group>"; };
 		91D73054958D0FCDA6E3A16E /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		968D39195025EEF27C1E5D06 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		993C7D499EFA556768A06B84 /* Markdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Markdown.swift; sourceTree = "<group>"; };
-		9FD501B37F57FC08D1A58153 /* todo-bar */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "todo-bar"; path = .; sourceTree = SOURCE_ROOT; };
 		CC345C9B7E3B066A443A2BDA /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		FDA92645E6E0C807F195A373 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -67,6 +69,7 @@
 				53C443D772936835F6EC0FAA /* LinkChip.swift */,
 				993C7D499EFA556768A06B84 /* Markdown.swift */,
 				57A3A7F015C7B63D2D327455 /* MCPHost.swift */,
+				8A531A1EB5C9696AAABA9180 /* Reminders.swift */,
 				768B63C4E8E6E30CDD72F6EE /* TodoBarApp.swift */,
 				63A10339D41CE6C462BC5703 /* TodoRow.swift */,
 			);
@@ -102,7 +105,7 @@
 		B9407EB475A7C71E0710817B /* Packages */ = {
 			isa = PBXGroup;
 			children = (
-				9FD501B37F57FC08D1A58153 /* todo-bar */,
+				1A6B0C0F240305CE6E5A0101 /* t3-da801ad9-4171b31f880f966d */,
 			);
 			name = Packages;
 			sourceTree = "<group>";
@@ -201,6 +204,7 @@
 				67F2A8294795DDCEE6386D35 /* LinkChip.swift in Sources */,
 				0D1A080F0B56469ED5A2122B /* MCPHost.swift in Sources */,
 				03F0002156820E737368B8BD /* Markdown.swift in Sources */,
+				B585B1E15C86B9A3ADD0C6EC /* Reminders.swift in Sources */,
 				FFD5EC1385926A69120302F3 /* TodoBarApp.swift in Sources */,
 				B1D9B87BF6DEAA29DF72DF81 /* TodoRow.swift in Sources */,
 			);
