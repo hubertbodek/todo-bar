@@ -52,7 +52,7 @@ struct TodoRow: View {
                 if isExpanded || hovering, let meta = metaLine {
                     Text(meta)
                         .font(.caption2)
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
             }
