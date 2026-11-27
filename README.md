@@ -45,9 +45,9 @@ Agents can reach the server only while the app is running, so turn on "Launch at
 
 | Tool | What it does |
 | --- | --- |
-| `list_todos` | `status` (`open`/`done`/`all`), `bucket` (`now`/`later`), `query` (text search) |
+| `list_todos` | `status` (`open`/`done`/`all`), `bucket` (`now`/`later`), `focused` (only what's in Focus), `query` (text search) |
 | `add_todos` | Add several todos in one call: `title`, `notes`, `bucket`, `links[{url,title}]`, `tags`, `source`, `remind_at` |
-| `update_todo` | Change fields by `id` (a unique prefix is enough). `links` replaces the list, `add_links` appends to it, `remind_at: ""` removes the reminder |
+| `update_todo` | Change fields by `id` (a unique prefix is enough). `links` replaces the list, `add_links` appends to it, `remind_at: ""` removes the reminder, `focus` puts the todo in Focus or takes it out |
 | `complete_todo` | Mark done, or pass `done: false` to reopen |
 | `delete_todo` | Delete permanently |
 
@@ -61,6 +61,15 @@ Example prompt: *"Turn the action items from today's standup notes into Agido to
 - Click the circle to complete a todo, a chip to open its link, › to show notes.
 - Hover a row and click the pencil to edit. Links go one per line in the editor, as a bare URL or `[title](url)`.
 - Drag rows to reorder them or to move them between Now and Later. Right-click a row for more actions.
+
+### Focus
+
+Focus is the part of Now you're working on right now. Agents fill Now and Later; Focus is yours.
+
+- Right-click a todo and choose **Focus**, or drag it to the top of the list. While you drag, an empty Focus shows a drop zone.
+- Focus sits above Now. It still counts as Now, so there are still only two places a todo can be.
+- Moving a todo to Later, setting a reminder or completing it takes it out of Focus. A reminder that goes off brings its todo back under Focus, not into it.
+- Agents can see what's in Focus (`list_todos` with `focused: true`), and change it only when you ask.
 
 ### Reminders
 

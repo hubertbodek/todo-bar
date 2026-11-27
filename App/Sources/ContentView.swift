@@ -7,6 +7,8 @@ struct ContentView: View {
     @State private var showDone = false
     @State private var expanded: Set<String> = []
     @State private var editingID: String?
+    /// A row is being dragged. Shows the Focus drop zone when Focus is empty.
+    @State private var dragging = false
     @FocusState private var addFocused: Bool
 
     var body: some View {
@@ -77,6 +79,7 @@ struct ContentView: View {
     private var list: some View {
         ScrollView {
             LazyVStack(alignment: .leading, spacing: 0) {
+                section(.focus)
                 section(.now)
                 section(.later)
                 doneSection
@@ -86,32 +89,60 @@ struct ContentView: View {
     }
 
     @ViewBuilder
-    private func section(_ bucket: Bucket) -> some View {
-        let items = model.open(bucket)
-        if !items.isEmpty || bucket == .now {
-            SectionHeader(title: bucket.title, count: items.count)
+    private func section(_ section: ListSection) -> some View {
+        let items = model.items(section)
+        let visible = !items.isEmpty || section == .now || (section == .focus && dragging)
+        if visible {
+            SectionHeader(title: section.title, count: items.count, prominent: section == .focus)
                 .dropDestination(for: String.self) { ids, _ in
-                    guard let id = ids.first else { return false }
-                    withAnimation(.snappy) { model.reorder(id: id, to: bucket, before: items.first?.id) }
-                    return true
+                    drop(ids, in: section, before: items.first?.id)
                 }
             if items.isEmpty {
-                Text("Nothing here. Ask your agent, or type above.")
-                    .font(.callout)
-                    .foregroundStyle(.tertiary)
-                    .padding(.horizontal, 16)
-                    .padding(.vertical, 6)
+                if section == .focus {
+                    FocusDropZone { drop($0, in: .focus, before: nil) }
+                } else {
+                    Text("Nothing here. Ask your agent, or type above.")
+                        .font(.callout)
+                        .foregroundStyle(.tertiary)
+                        .padding(.horizontal, 16)
+                        .padding(.vertical, 6)
+                }
             }
             ForEach(items) { todo in
                 row(todo)
-                    .draggable(todo.id)
+                    .onDrag {
+                        beginDrag()
+                        return NSItemProvider(object: todo.id as NSString)
+                    }
                     .dropDestination(for: String.self) { ids, _ in
-                        guard let id = ids.first, id != todo.id else { return false }
-                        withAnimation(.snappy) { model.reorder(id: id, to: bucket, before: todo.id) }
-                        return true
+                        guard ids.first != todo.id else { return false }
+                        return drop(ids, in: section, before: todo.id)
                     }
             }
         }
+    }
+
+    private func drop(_ ids: [String], in section: ListSection, before beforeID: String?) -> Bool {
+        guard let id = ids.first else { return false }
+        withAnimation(.snappy) {
+            model.reorder(id: id, to: section, before: beforeID)
+            dragging = false
+        }
+        return true
+    }
+
+    /// SwiftUI has no drag-ended callback, so watch the mouse button until it's released.
+    private func beginDrag() {
+        guard !dragging else { return }
+        withAnimation(.snappy) { dragging = true }
+        let timer = Timer(timeInterval: 0.15, repeats: true) { timer in
+            guard NSEvent.pressedMouseButtons & 1 == 0 else { return }
+            timer.invalidate()
+            MainActor.assumeIsolated {
+                withAnimation(.snappy) { dragging = false }
+            }
+        }
+        RunLoop.main.add(timer, forMode: .common)
     }
 
     @ViewBuilder
@@ -220,12 +251,14 @@ struct SectionHeader: View {
     let title: String
     let count: Int
     var padded = true
+    /// Accent-colored, for Focus.
+    var prominent = false
 
     var body: some View {
         HStack(spacing: 6) {
             Text(title.uppercased())
                 .font(.system(size: 10, weight: .semibold))
-                .foregroundStyle(.secondary)
+                .foregroundStyle(prominent ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.secondary))
                 .kerning(0.6)
             if count > 0 {
                 Text("\(count)")
@@ -239,6 +272,28 @@ struct SectionHeader: View {
         .padding(.top, padded ? 12 : 0)
         .padding(.bottom, padded ? 4 : 0)
         .contentShape(Rectangle())
+    }
+}
+
+/// Stands in for an empty Focus while a row is dragged.
+struct FocusDropZone: View {
+    let onDrop: ([String]) -> Bool
+    @State private var targeted = false
+
+    var body: some View {
+        Text("Drop here to focus on it")
+            .font(.callout)
+            .foregroundStyle(targeted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.tertiary))
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 8)
+            .background(
+                RoundedRectangle(cornerRadius: 7)
+                    .strokeBorder(style: StrokeStyle(lineWidth: 1, dash: [4, 3]))
+                    .foregroundStyle(targeted ? AnyShapeStyle(Color.accentColor) : AnyShapeStyle(.quaternary))
+            )
+            .padding(.horizontal, 12)
+            .padding(.vertical, 4)
+            .dropDestination(for: String.self) { ids, _ in onDrop(ids) } isTargeted: { targeted = $0 }
     }
 }
 

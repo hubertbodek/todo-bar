@@ -161,6 +161,11 @@ struct TodoRow: View {
         Button(todo.done ? "Mark as not done" : "Mark as done") { model.toggle(todo) }
         Button("Edit…", action: edit)
         if !todo.done {
+            if todo.isFocused {
+                Button("Remove from Focus") { withAnimation(.snappy) { model.setFocus(todo, false) } }
+            } else {
+                Button("Focus") { withAnimation(.snappy) { model.setFocus(todo, true) } }
+            }
             Menu("Remind me") {
                 ForEach(model.reminderPresets()) { preset in
                     Button("\(preset.title)  (\(ReminderText.presetDetail(preset.date)))") {

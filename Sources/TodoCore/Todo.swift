@@ -47,6 +47,9 @@ public struct Todo: Codable, Identifiable, Hashable, Sendable {
     /// Set when a reminder went off (to the time it was due). The app marks the todo as due
     /// until it is done, moved, or given a new reminder.
     public var remindedAt: Date?
+    /// Set when the user put the todo in Focus, the few Now todos they're working on.
+    /// Only Now todos can be in Focus; moving to Later or completing takes it out.
+    public var focusedAt: Date?
 
     public init(
         id: String,
@@ -62,7 +65,8 @@ public struct Todo: Codable, Identifiable, Hashable, Sendable {
         updatedAt: Date = Date(),
         completedAt: Date? = nil,
         remindAt: Date? = nil,
-        remindedAt: Date? = nil
+        remindedAt: Date? = nil,
+        focusedAt: Date? = nil
     ) {
         self.id = id
         self.title = title
@@ -78,10 +82,11 @@ public struct Todo: Codable, Identifiable, Hashable, Sendable {
         self.completedAt = completedAt
         self.remindAt = remindAt
         self.remindedAt = remindedAt
+        self.focusedAt = focusedAt
     }
 
     enum CodingKeys: String, CodingKey {
-        case id, title, notes, bucket, done, links, tags, source, order, createdAt, updatedAt, completedAt, remindAt, remindedAt
+        case id, title, notes, bucket, done, links, tags, source, order, createdAt, updatedAt, completedAt, remindAt, remindedAt, focusedAt
     }
 
     // Lenient decoding: the JSON file is meant to be hand- and agent-editable,
@@ -103,7 +108,11 @@ public struct Todo: Codable, Identifiable, Hashable, Sendable {
         completedAt = try c.decodeIfPresent(Date.self, forKey: .completedAt)
         remindAt = try c.decodeIfPresent(Date.self, forKey: .remindAt)
         remindedAt = try c.decodeIfPresent(Date.self, forKey: .remindedAt)
+        focusedAt = try c.decodeIfPresent(Date.self, forKey: .focusedAt)
     }
+
+    /// In Focus: an open Now todo the user picked to work on right now.
+    public var isFocused: Bool { !done && bucket == .now && focusedAt != nil }
 
     /// Waiting in Later for its reminder.
     public var isScheduled: Bool { !done && remindAt != nil }
@@ -191,6 +200,8 @@ public struct TodoPatch: Sendable {
     public var tags: [String]?
     public var source: String?
     public var remindAt: ReminderChange?
+    /// `true` puts the todo in Focus (moving it to Now), `false` takes it out.
+    public var focus: Bool?
 
     public init(
         title: String? = nil,
@@ -201,7 +212,8 @@ public struct TodoPatch: Sendable {
         addLinks: [TodoLink] = [],
         tags: [String]? = nil,
         source: String? = nil,
-        remindAt: ReminderChange? = nil
+        remindAt: ReminderChange? = nil,
+        focus: Bool? = nil
     ) {
         self.title = title
         self.notes = notes
@@ -212,5 +224,6 @@ public struct TodoPatch: Sendable {
         self.tags = tags
         self.source = source
         self.remindAt = remindAt
+        self.focus = focus
     }
 }

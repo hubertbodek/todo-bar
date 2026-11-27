@@ -165,10 +165,23 @@ extension TodoStore {
                 todo.order = Self.endOrder(of: bucket, in: todos)
                 Self.applyBucketChange(to: &todo)
             }
+            if let focus = patch.focus {
+                if focus {
+                    if todo.bucket != .now {
+                        todo.bucket = .now
+                        todo.order = Self.endOrder(of: .now, in: todos)
+                        Self.applyBucketChange(to: &todo)
+                    }
+                    if todo.focusedAt == nil { todo.focusedAt = Date() }
+                } else {
+                    todo.focusedAt = nil
+                }
+            }
             switch patch.remindAt {
             case .set(let date)?:
                 todo.remindAt = date
                 todo.remindedAt = nil
+                todo.focusedAt = nil
                 if todo.bucket != .later {
                     todo.bucket = .later
                     todo.order = Self.endOrder(of: .later, in: todos)
@@ -185,6 +198,7 @@ extension TodoStore {
                 if done {
                     todo.remindAt = nil
                     todo.remindedAt = nil
+                    todo.focusedAt = nil
                 }
             }
             todo.updatedAt = Date()
@@ -216,11 +230,13 @@ extension TodoStore {
         }
     }
 
-    /// Moves `id` to sit right before `beforeID` (or to the end of `bucket` when `beforeID` is nil).
-    public func move(id: String, to bucket: Bucket, before beforeID: String?) throws {
+    /// Moves `id` to sit right before `beforeID` (or to the end of its group when `beforeID` is nil).
+    /// The group is Focus when `focused` is true (always in Now), otherwise the rest of `bucket`.
+    public func move(id: String, to bucket: Bucket, focused: Bool = false, before beforeID: String?) throws {
+        let bucket = focused ? .now : bucket
         try mutate { todos in
             let index = try Self.resolve(id, in: todos)
-            let siblings = todos.filter { $0.bucket == bucket && !$0.done && $0.id != todos[index].id }
+            let siblings = todos.filter { $0.bucket == bucket && !$0.done && $0.isFocused == focused && $0.id != todos[index].id }
                 .sorted { $0.order < $1.order }
             var newOrder: Double
             if let beforeID, let pos = siblings.firstIndex(where: { $0.id == beforeID }) {
@@ -233,6 +249,11 @@ extension TodoStore {
             if todos[index].bucket != bucket {
                 todos[index].bucket = bucket
                 Self.applyBucketChange(to: &todos[index])
+            }
+            if focused {
+                if todos[index].focusedAt == nil { todos[index].focusedAt = Date() }
+            } else {
+                todos[index].focusedAt = nil
             }
             todos[index].order = newOrder
             todos[index].updatedAt = Date()
@@ -248,7 +269,8 @@ extension TodoStore {
             let due = todos.indices
                 .filter { todos[$0].reminderIsDue(at: now) }
                 .sorted { todos[$0].remindAt! < todos[$1].remindAt! }
-            var top = todos.filter { $0.bucket == .now && !$0.done }.map(\.order).min() ?? 1
+            // Top of Now, under Focus: reminders never put a todo in Focus.
+            var top = todos.filter { $0.bucket == .now && !$0.done && !$0.isFocused }.map(\.order).min() ?? 1
             var fired: [Todo] = []
             for index in due {
                 top -= 1
@@ -256,6 +278,7 @@ extension TodoStore {
                 todos[index].order = top
                 todos[index].remindedAt = todos[index].remindAt
                 todos[index].remindAt = nil
+                todos[index].focusedAt = nil
                 todos[index].updatedAt = now
                 fired.insert(todos[index], at: 0)
             }
@@ -263,7 +286,7 @@ extension TodoStore {
         }
     }
 
-    public func list(status: TodoStatusFilter = .open, bucket: Bucket? = nil, query: String? = nil) throws -> [Todo] {
+    public func list(status: TodoStatusFilter = .open, bucket: Bucket? = nil, focused: Bool? = nil, query: String? = nil) throws -> [Todo] {
         let query = query?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         return Self.sorted(try load()).filter { todo in
             switch status {
@@ -272,6 +295,7 @@ extension TodoStore {
             case .all: break
             }
             if let bucket, todo.bucket != bucket { return false }
+            if let focused, todo.isFocused != focused { return false }
             if let query, !query.isEmpty {
                 let haystack = ([todo.title, todo.notes ?? "", todo.source ?? ""] + todo.tags + todo.links.map(\.url) + todo.links.compactMap(\.title))
                     .joined(separator: "\n").lowercased()
@@ -284,13 +308,15 @@ extension TodoStore {
     // MARK: - Helpers
 
     /// Open todos first (now, then later), then done todos, most recently completed first.
-    /// Inside a bucket, todos with a reminder come first, soonest first; the rest keep their manual order.
+    /// Inside Now, Focus comes first. Inside a bucket, todos with a reminder come first, soonest first;
+    /// the rest keep their manual order.
     public static func sorted(_ todos: [Todo]) -> [Todo] {
         let bucketRank: [Bucket: Int] = [.now: 0, .later: 1]
         return todos.sorted { a, b in
             if a.done != b.done { return !a.done }
             if a.done { return (a.completedAt ?? .distantPast) > (b.completedAt ?? .distantPast) }
             if a.bucket != b.bucket { return bucketRank[a.bucket]! < bucketRank[b.bucket]! }
+            if a.isFocused != b.isFocused { return a.isFocused }
             switch (a.remindAt, b.remindAt) {
             case let (x?, y?) where x != y: return x < y
             case (.some, nil): return true
@@ -306,10 +332,11 @@ extension TodoStore {
         (todos.filter { $0.bucket == bucket }.map(\.order).max() ?? 0) + 1
     }
 
-    /// A todo moved by hand to another bucket loses its due marker; moved to Now, it also loses its reminder.
+    /// A todo moved by hand to another bucket loses its due marker; moved to Now, it also loses its
+    /// reminder; moved to Later, it leaves Focus.
     static func applyBucketChange(to todo: inout Todo) {
         todo.remindedAt = nil
-        if todo.bucket == .now { todo.remindAt = nil }
+        if todo.bucket == .now { todo.remindAt = nil } else { todo.focusedAt = nil }
     }
 
     /// Exact id match, or a unique prefix (agents sometimes truncate ids).

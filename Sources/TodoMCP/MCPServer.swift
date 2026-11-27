@@ -5,7 +5,7 @@ import TodoCore
 /// request → response function; `MCPHTTPHandler` puts it on HTTP.
 public final class MCPServer: Sendable {
     public static let serverName = "agido"
-    public static let serverVersion = "0.3.0"
+    public static let serverVersion = "0.4.0"
     static let supportedProtocolVersions = ["2025-06-18", "2025-03-26", "2024-11-05"]
 
     let store: TodoStore
@@ -61,7 +61,12 @@ public final class MCPServer: Sendable {
                     guard let s = TodoStatusFilter(rawValue: raw) else { throw ToolError("status must be open, done or all") }
                     return s
                 } ?? .open
-                let todos = try store.list(status: status, bucket: try bucket(args["bucket"]), query: args["query"]?.stringValue)
+                let todos = try store.list(
+                    status: status,
+                    bucket: try bucket(args["bucket"]),
+                    focused: args["focused"]?.boolValue,
+                    query: args["query"]?.stringValue
+                )
                 return Self.toolText(Self.encode(ListPayload(todos)))
             case "add_todos":
                 guard let items = args["todos"]?.arrayValue, !items.isEmpty else { throw ToolError("todos must be a non-empty array") }
@@ -89,7 +94,8 @@ public final class MCPServer: Sendable {
                     addLinks: try links(args["add_links"]) ?? [],
                     tags: strings(args["tags"]),
                     source: args["source"]?.stringValue,
-                    remindAt: try reminderChange(args["remind_at"])
+                    remindAt: try reminderChange(args["remind_at"]),
+                    focus: args["focus"]?.boolValue
                 )
                 return Self.toolText(Self.encode(try store.update(id: id, patch)))
             case "complete_todo":
@@ -193,7 +199,9 @@ public final class MCPServer: Sendable {
     one-click chips. bucket 'now' = to do today/next, 'later' = not now (backlog, or waiting for a reminder). \
     Set source to where the todo came from (e.g. "Daily 2026-11-26"). When the user asks to be reminded \
     at a time, set remind_at: the todo waits in Later and comes back to the top of Now at that time, with a \
-    quiet notification. Don't set remind_at unless the user asks for a reminder.
+    quiet notification. Don't set remind_at unless the user asks for a reminder. \
+    Focus is the few Now todos the user is working on right now (focusedAt is set); the user picks them. \
+    list_todos with focused=true shows them. Set focus with update_todo only when the user asks.
     """
 
     static let linkSchema: JSONValue = [
@@ -225,6 +233,7 @@ public final class MCPServer: Sendable {
                 "properties": [
                     "status": ["type": "string", "enum": ["open", "done", "all"], "description": "Default: open."],
                     "bucket": ["type": "string", "enum": ["now", "later"]],
+                    "focused": ["type": "boolean", "description": "true = only the todos in Focus (what the user is working on right now), false = everything else."],
                     "query": ["type": "string", "description": "Case-insensitive text search over title, notes, links, tags and source."],
                 ],
             ],
@@ -257,6 +266,7 @@ public final class MCPServer: Sendable {
                     "done": ["type": "boolean"],
                     "links": ["type": "array", "items": linkSchema, "description": "Replaces all links."],
                     "add_links": ["type": "array", "items": linkSchema, "description": "Appends links, skipping URLs already present."],
+                    "focus": ["type": "boolean", "description": "Only when the user asks. true puts the todo in Focus (and in Now), false takes it out. Moving to Later, setting remind_at or completing also takes it out."],
                 ]) { _, new in new }),
                 "required": ["id"],
             ],
