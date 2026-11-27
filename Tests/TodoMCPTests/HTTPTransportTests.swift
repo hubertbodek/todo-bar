@@ -35,7 +35,7 @@ final class MCPHTTPHandlerTests: XCTestCase {
     var handler: MCPHTTPHandler!
 
     override func setUp() {
-        dir = FileManager.default.temporaryDirectory.appendingPathComponent("todobar-http-\(UUID().uuidString)")
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("agido-http-\(UUID().uuidString)")
         let store = TodoStore(fileURL: dir.appendingPathComponent("todos.json"))
         handler = MCPHTTPHandler(server: MCPServer(store: store), token: "secret", port: 4000)
     }
@@ -94,7 +94,7 @@ final class MCPHTTPHandlerTests: XCTestCase {
 /// End to end over a real loopback socket, the way Claude Code and Codex connect.
 final class LocalHTTPServerTests: XCTestCase {
     func testRoundTripOverLoopback() throws {
-        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("todobar-live-\(UUID().uuidString)")
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent("agido-live-\(UUID().uuidString)")
         defer { try? FileManager.default.removeItem(at: dir) }
         let store = TodoStore(fileURL: dir.appendingPathComponent("todos.json"))
         let mcp = MCPServer(store: store)

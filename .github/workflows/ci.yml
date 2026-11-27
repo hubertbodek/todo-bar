@@ -21,5 +21,5 @@ jobs:
         run: swift test
       - name: Build app (unsigned)
         run: |
-          xcodebuild -project TodoBar.xcodeproj -scheme TodoBar -configuration Release \
+          xcodebuild -project Agido.xcodeproj -scheme Agido -configuration Release \
             -derivedDataPath build/DerivedData CODE_SIGNING_ALLOWED=NO build -quiet

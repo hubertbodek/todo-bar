@@ -1,6 +1,6 @@
-# Source of truth for TodoBar.xcodeproj. After editing, run: xcodegen generate
+# Source of truth for Agido.xcodeproj. After editing, run: xcodegen generate
 # The generated project is committed so contributors don't need XcodeGen to build.
-name: TodoBar
+name: Agido
 options:
   deploymentTarget:
     macOS: "14.0"
@@ -16,7 +16,7 @@ packages:
   TodoKit:
     path: .
 targets:
-  TodoBar:
+  Agido:
     type: application
     platform: macOS
     sources:
@@ -26,8 +26,8 @@ targets:
     info:
       path: App/Info.plist
       properties:
-        CFBundleDisplayName: Todo Bar
-        CFBundleName: Todo Bar
+        CFBundleDisplayName: Agido
+        CFBundleName: Agido
         CFBundleIconName: AppIcon
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
@@ -37,7 +37,7 @@ targets:
         ITSAppUsesNonExemptEncryption: false
         NSHumanReadableCopyright: "Copyright © 2026 Hubert Bodek. MIT License."
     entitlements:
-      path: App/TodoBar.entitlements
+      path: App/Agido.entitlements
       properties:
         # Required for the Mac App Store. Data lives in the app's container.
         com.apple.security.app-sandbox: true

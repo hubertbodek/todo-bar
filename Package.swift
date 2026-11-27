@@ -1,7 +1,7 @@
 // swift-tools-version:5.10
 import PackageDescription
 
-// The app itself is built by TodoBar.xcodeproj (generated from project.yml), which links
+// The app itself is built by Agido.xcodeproj (generated from project.yml), which links
 // these libraries. Everything testable lives here so `swift test` covers it.
 let package = Package(
     name: "TodoKit",

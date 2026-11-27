@@ -4,7 +4,7 @@ import TodoCore
 /// MCP request handling (JSON-RPC 2.0). Transport-agnostic: `handle(_:)` is a pure
 /// request → response function; `MCPHTTPHandler` puts it on HTTP.
 public final class MCPServer: Sendable {
-    public static let serverName = "todo-bar"
+    public static let serverName = "agido"
     public static let serverVersion = "0.3.0"
     static let supportedProtocolVersions = ["2025-06-18", "2025-03-26", "2024-11-05"]
 
@@ -184,7 +184,7 @@ public final class MCPServer: Sendable {
     // MARK: - Schema
 
     static let instructions = """
-    Todo Bar is the user's personal work todo list, shown in their macOS menu bar. \
+    Agido is the user's personal work todo list, shown in their macOS menu bar. \
     Use it when the user asks you to note, track or remind them of something, or to turn meeting notes, \
     reviews or threads into action items. Check list_todos before adding to avoid duplicates. \
     Titles are one short imperative line (inline markdown allowed, written in the user's language). \

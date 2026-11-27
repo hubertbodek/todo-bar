@@ -5,4 +5,4 @@ DEVELOPMENT_TEAM = ABCDE12345
 CODE_SIGN_IDENTITY = Apple Development
 
 // Forks publishing their own build must use their own bundle id:
-// PRODUCT_BUNDLE_IDENTIFIER = com.example.TodoBar
+// PRODUCT_BUNDLE_IDENTIFIER = com.example.Agido

@@ -10,7 +10,7 @@ public final class LocalHTTPServer: @unchecked Sendable {
     }
 
     private let listener: NWListener
-    private let queue = DispatchQueue(label: "todobar.http")
+    private let queue = DispatchQueue(label: "agido.http")
     private let handler: @Sendable (HTTPRequest) -> HTTPResponse
 
     /// `port` 0 picks a free port (used by tests); the real one arrives in `.ready`.

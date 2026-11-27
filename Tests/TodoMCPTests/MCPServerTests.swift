@@ -9,7 +9,7 @@ final class MCPServerTests: XCTestCase {
     var server: MCPServer!
 
     override func setUp() {
-        dir = FileManager.default.temporaryDirectory.appendingPathComponent("todobar-mcp-\(UUID().uuidString)")
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("agido-mcp-\(UUID().uuidString)")
         store = TodoStore(fileURL: dir.appendingPathComponent("todos.json"))
         server = MCPServer(store: store)
     }
@@ -30,7 +30,7 @@ final class MCPServerTests: XCTestCase {
     func testInitializeNegotiatesVersion() {
         let known = request("initialize", ["protocolVersion": "2025-03-26", "capabilities": [:], "clientInfo": ["name": "t", "version": "1"]])
         XCTAssertEqual(known?["result"]?["protocolVersion"], "2025-03-26")
-        XCTAssertEqual(known?["result"]?["serverInfo"]?["name"], "todo-bar")
+        XCTAssertEqual(known?["result"]?["serverInfo"]?["name"], "agido")
         XCTAssertNotNil(known?["result"]?["capabilities"]?["tools"])
 
         let unknown = request("initialize", ["protocolVersion": "1999-01-01"])

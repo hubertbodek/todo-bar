@@ -11,13 +11,13 @@ The code side is ready: the app is sandboxed, has a privacy manifest and an icon
 
 - [ ] Enroll at https://developer.apple.com/programs/ ($99/year; an individual account is fine).
 - [ ] Copy `Config/Local.xcconfig.example` to `Config/Local.xcconfig` and set `DEVELOPMENT_TEAM` to your Team ID.
-- [ ] Open `TodoBar.xcodeproj` and build once. Automatic signing registers the bundle id `io.github.hubertbodek.TodoBar`.
+- [ ] Open `Agido.xcodeproj` and build once. Automatic signing registers the bundle id `io.github.hubertbodek.Agido`.
 
 ## 2. App Store Connect record
 
 - [ ] Go to https://appstoreconnect.apple.com, then Apps → **+** → New App, and pick macOS.
-- [ ] Name: "Todo Bar". If it is taken, pick a variant such as "Todo Bar for Agents" and change `CFBundleDisplayName` in `project.yml` to match.
-- [ ] Bundle ID `io.github.hubertbodek.TodoBar`. SKU `todobar-mac`.
+- [ ] Name: "Agido: Agent To-Do List" (the App Store name may be longer than `CFBundleDisplayName`, which stays "Agido"). See [BRAND.md](BRAND.md) for why.
+- [ ] Bundle ID `io.github.hubertbodek.Agido`. SKU `agido-mac`.
 - [ ] Category: Productivity, secondary Developer Tools.
 - [ ] **App Privacy**: "Data Not Collected".
 - [ ] Privacy Policy URL: `https://github.com/hubertbodek/todo-bar/blob/main/PRIVACY.md`.
@@ -31,9 +31,9 @@ Bump `MARKETING_VERSION` (user-facing) and `CURRENT_PROJECT_VERSION` (must go up
 - In Xcode, choose Product → Archive, then Distribute App → App Store Connect → Upload. Or:
 - From the command line:
   ```sh
-  xcodebuild -project TodoBar.xcodeproj -scheme TodoBar -configuration Release \
-    -archivePath build/TodoBar.xcarchive archive
-  xcodebuild -exportArchive -archivePath build/TodoBar.xcarchive \
+  xcodebuild -project Agido.xcodeproj -scheme Agido -configuration Release \
+    -archivePath build/Agido.xcarchive archive
+  xcodebuild -exportArchive -archivePath build/Agido.xcarchive \
     -exportOptionsPlist docs/ExportOptions.plist -exportPath build/export
   ```
   To have the export upload to App Store Connect, set `destination` to `upload` in `docs/ExportOptions.plist`.
@@ -43,15 +43,15 @@ Bump `MARKETING_VERSION` (user-facing) and `CURRENT_PROJECT_VERSION` (must go up
 At least one screenshot at 2880×1800 (also accepted: 1280×800, 1440×900, 2560×1600). Use demo data rather than real work todos. To run the app against a throwaway store, quit it and launch it with an override:
 
 ```sh
-open -n --env TODOBAR_STORE="$HOME/Library/Containers/io.github.hubertbodek.TodoBar/Data/tmp/demo/todos.json" ~/Applications/TodoBar.app
+open -n --env AGIDO_STORE="$HOME/Library/Containers/io.github.hubertbodek.Agido/Data/tmp/demo/todos.json" ~/Applications/Agido.app
 ```
 
 ## 5. Listing copy (draft)
 
-**Subtitle:** Menu bar todos your AI agent can fill
+**Subtitle:** Menu bar todos for AI agents
 
 **Description:**
-> Todo Bar keeps your work todos one click away in the menu bar, and lets AI coding agents such as Claude Code and Codex add them for you.
+> Agido keeps your work todos one click away in the menu bar, and lets AI coding agents such as Claude Code and Codex add them for you.
 >
 > • Markdown titles and notes, with task lists, code and links
 > • One-click link chips for GitHub, Linear, Slack, Notion, Figma, meeting recordings and more
@@ -60,11 +60,13 @@ open -n --env TODOBAR_STORE="$HOME/Library/Containers/io.github.hubertbodek.Todo
 > • No account, no cloud, no tracking. Your todos stay on your Mac
 > • Open source (MIT)
 
-**Keywords:** todo,menu bar,tasks,mcp,claude,codex,agent,developer,markdown,checklist
+**Keywords:** mcp,developer,checklist,markdown,reminder,tasks,coding,assistant,local,private,productivity
+
+Words already in the name and subtitle (agent, to-do, menu bar) are indexed from there, so they stay out of the keyword field. Third-party names such as Claude or Codex stay out of the name, subtitle and keywords (guideline 2.3.7); the description may mention them.
 
 ## 6. Notes for App Review (draft)
 
-> Todo Bar is a menu bar app with no Dock icon. Click the checklist icon in the menu bar to open it.
+> Agido is a menu bar app with no Dock icon. Click the check mark icon in the menu bar to open it.
 >
 > Core features need no setup: type a todo and press Return, click the circle to complete it, click a link chip to open it.
 >

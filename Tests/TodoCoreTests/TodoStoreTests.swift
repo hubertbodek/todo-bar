@@ -7,7 +7,7 @@ final class TodoStoreTests: XCTestCase {
     var store: TodoStore!
 
     override func setUp() {
-        dir = FileManager.default.temporaryDirectory.appendingPathComponent("todobar-\(UUID().uuidString)")
+        dir = FileManager.default.temporaryDirectory.appendingPathComponent("agido-\(UUID().uuidString)")
         store = TodoStore(fileURL: dir.appendingPathComponent("todos.json"))
     }
 
