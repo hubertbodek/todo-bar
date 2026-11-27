@@ -90,6 +90,7 @@ Agido collects nothing; see [PRIVACY.md](PRIVACY.md). The MCP server accepts con
 ```sh
 swift test                         # model, store, links, markdown, MCP protocol and HTTP transport
 open Agido.xcodeproj             # or: scripts/build-app.sh
+scripts/snapshot.sh              # renders the UI to PNGs offscreen (scenes: --list)
 ```
 
 | Path | Role |

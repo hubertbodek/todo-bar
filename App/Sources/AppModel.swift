@@ -32,15 +32,17 @@ final class AppModel {
     private static let notificationsKey = "reminderNotifications"
     private static let workHoursKey = "reminderWorkHoursOnly"
 
-    init(store: TodoStore = TodoStore()) {
+    /// `live: false` is for snapshots: no MCP server, notifications or file watching.
+    init(store: TodoStore = TodoStore(), live: Bool = true) {
         self.store = store
         let defaults = UserDefaults.standard
         notificationsEnabled = defaults.object(forKey: Self.notificationsKey) as? Bool ?? true
         workHoursOnly = defaults.object(forKey: Self.workHoursKey) as? Bool ?? true
-        mcp = MCPHost(store: store)
+        mcp = MCPHost(store: store, startServer: live)
+        reload()
+        guard live else { return }
         notifier.activate()
         notifier.onAction = { [weak self] in self?.handle($0) }
-        reload()
         // The MCP server writes from its own queue, and people may edit the file by hand.
         watcher = DirectoryWatcher(url: store.directoryURL) { [weak self] in
             self?.reload()

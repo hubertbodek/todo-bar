@@ -233,6 +233,7 @@ enum ReminderText {
 /// The "Remind me" popover: quick choices that fit the time of day, plus a typed time.
 struct ReminderPicker: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.snapshot) private var snapshot
     let todo: Todo
     var focusField = false
     let dismiss: () -> Void
@@ -290,7 +291,10 @@ struct ReminderPicker: View {
         }
         .padding(6)
         .frame(width: 250)
-        .onAppear { if focusField { fieldFocused = true } }
+        .onAppear {
+            if focusField { fieldFocused = true }
+            if let snapshot { text = snapshot.reminderText }
+        }
     }
 
     private var header: String? {

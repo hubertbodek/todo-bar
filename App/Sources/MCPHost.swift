@@ -29,7 +29,7 @@ final class MCPHost {
     @ObservationIgnored private let store: TodoStore
     @ObservationIgnored private var server: LocalHTTPServer?
 
-    init(store: TodoStore, defaults: UserDefaults = .standard) {
+    init(store: TodoStore, defaults: UserDefaults = .standard, startServer: Bool = true) {
         self.store = store
         let savedPort = defaults.integer(forKey: Self.portKey)
         port = (1...65535).contains(savedPort) ? UInt16(savedPort) : Self.defaultPort
@@ -39,7 +39,7 @@ final class MCPHost {
             token = Self.makeToken()
             defaults.set(token, forKey: Self.tokenKey)
         }
-        start()
+        if startServer { start() }
     }
 
     func start() {

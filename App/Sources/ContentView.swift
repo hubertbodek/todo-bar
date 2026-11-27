@@ -3,6 +3,7 @@ import TodoCore
 
 struct ContentView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.snapshot) private var snapshot
     @State private var draft = ""
     @State private var showDone = false
     @State private var expanded: Set<String> = []
@@ -31,6 +32,13 @@ struct ContentView: View {
         .onAppear {
             model.reload()
             addFocused = true
+            if let snapshot {
+                draft = snapshot.draft
+                showDone = snapshot.showDone
+                expanded = snapshot.expanded
+                editingID = snapshot.editingID
+                dragging = snapshot.dragging
+            }
         }
     }
 
