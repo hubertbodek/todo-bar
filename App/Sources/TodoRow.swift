@@ -56,14 +56,17 @@ struct TodoRow: View {
                     Text("Due \(ReminderText.short(due))")
                         .font(.caption2.weight(.medium))
                         .foregroundStyle(Color.accentColor)
-                } else if isExpanded || hovering, let meta = metaLine {
-                    Text(meta)
+                } else if isExpanded {
+                    // Only expanding changes the row's height. Hovering must not, or every row
+                    // below jumps as the pointer moves down the list; the tooltip covers hover.
+                    Text(metaLine)
                         .font(.caption2)
                         .foregroundStyle(.secondary)
                         .lineLimit(1)
                 }
             }
             .frame(maxWidth: .infinity, alignment: .leading)
+            .help(metaLine)
 
             HStack(alignment: .top, spacing: 4) {
                 // The reminder time and the hover actions share one spot, so hovering doesn't reflow the title.
@@ -139,7 +142,7 @@ struct TodoRow: View {
         .help(help)
     }
 
-    private var metaLine: String? {
+    private var metaLine: String {
         var parts: [String] = []
         if let remindAt = todo.remindAt, !todo.done { parts.append("Reminds \(ReminderText.short(remindAt))") }
         if let source = todo.source { parts.append(source) }
